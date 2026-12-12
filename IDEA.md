@@ -127,6 +127,17 @@ Secrets go in `.env` (git-ignored): `ANTHROPIC_API_KEY`, `TAVILY_API_KEY`.
 > - **Sample data for the frontend:** `data/sample_briefing.json` follows the `Briefing` shape in section 8, plus `query`, `geo` (lat/lon, neighborhood, NPU), `places[]` (map pins with a `kind`) and `watch`. Fields marked TBD are placeholders.
 > - **Split:** backend teammate builds `homebase/`; frontend teammate builds `app/` against the sample JSON.
 
+> **Proposal (frontend teammate, 2:15 PM): backend ↔ frontend contract**
+> - The frontend (`app/streamlit_app.py`, branch `frontend`) calls exactly one function:
+>   ```python
+>   from homebase.pipeline import build_briefing
+>   briefing: dict = build_briefing(question: str, on_progress: Callable[[str], None] | None = None)
+>   ```
+>   It returns a dict with the **same shape as `data/sample_briefing.json`**. Missing sections are fine (they are just hidden). Call `on_progress("Searching zoning news…")` etc. during the slow steps; the UI shows each message as a live status line.
+> - **Please also add `homebase/__init__.py`.** The app shows a "Live (Claude + Tavily)" option as soon as `homebase.pipeline` can be imported, and falls back to the sample if `build_briefing` raises.
+> - Enum values the UI styles: timeline `status` ∈ decided | funded | upcoming | planned; gap `city_status` ∈ in_progress | funded | not_planned; gap `confidence` = "weak" shows a "low confidence" tag; `places[].kind` ∈ home | transit | healthcare | grocery | development | hearing (others render grey).
+> - **Project setup:** `pyproject.toml` + `uv.lock` (Python 3.12, deps: streamlit, anthropic, tavily-python, python-dotenv) are on the `frontend` branch. Add backend deps with `uv add <pkg>` after that merges, to avoid lockfile conflicts. Run the app with `uv run streamlit run app/streamlit_app.py`.
+
 ## 11. Decisions log
 
 | Decision | Why |
