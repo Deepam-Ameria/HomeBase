@@ -1,0 +1,436 @@
+{
+  "query": {
+    "question": "I'm renting near 680 Lee St SW in West End. I have kids and no car. What should I know?",
+    "address": "680 LEE ST SW, ATLANTA, GA, 30310",
+    "situation": [
+      "renting",
+      "kids",
+      "no car"
+    ]
+  },
+  "geo": {
+    "lat": 33.737318315006,
+    "lon": -84.414012221377,
+    "city": "Atlanta",
+    "neighborhood": "West End",
+    "npu": "T",
+    "council_district": "4",
+    "matched_address": "680 LEE ST SW, ATLANTA, GA, 30310"
+  },
+  "short_version": {
+    "text": "Your address, 680 Lee St SW, is listed as the West End MARTA station's address, so rail and buses are very close, and a free autonomous shuttle pilot links the station to the Beltline. A proposed data center near the station was tabled by the Zoning Committee, and Mall West End is being demolished for a $450 million redevelopment that includes a planned grocery store. APS will close 16 schools starting fall 2027, so check your kids' school.",
+    "highlights": [
+      "West End MARTA station",
+      "tabled",
+      "$450 million redevelopment",
+      "close 16 schools"
+    ],
+    "source_count": 15
+  },
+  "timeline": [
+    {
+      "date": "2025-12-07",
+      "status": "decided",
+      "title": "School board approves closing 16 schools",
+      "summary": "The Atlanta Board of Education unanimously adopted a facilities plan that closes 16 schools starting fall 2027 and invests in expansions and new programs.",
+      "source_url": "https://civicatlanta.org/blog/2025-12-07-school-board-approves-school-closures",
+      "source_title": "Atlanta School Board approves plan to close 16 schools"
+    },
+    {
+      "date": "2026-04-13",
+      "status": "decided",
+      "title": "NPU-V votes against data center zoning change",
+      "summary": "NPU-V voted 105-87 against recommending a zoning change that would allow a data center within a five-minute walk of the West End MARTA station.",
+      "source_url": "https://roughdraftatlanta.com/2026/08/05/atlanta-residents-protest-digital-realty",
+      "source_title": "Residents fight data center expansion in south Atlanta | Rough Draft Atlanta"
+    },
+    {
+      "date": "2026-07-01",
+      "status": "decided",
+      "title": "Zoning Committee tables Digital Realty data center legislation",
+      "summary": "The council's Zoning Committee voted 6-1 to table legislation that would allow a $500 million Digital Realty data center near West End MARTA station. The developer says it is still committed. Month is approximate.",
+      "source_url": "https://www.ajc.com/business/2026/07/atlanta-data-center-tabled-but-developer-remains-committed-to-vision",
+      "source_title": "$500M data center in Adair Park tabled as Digital Realty looks to build support"
+    },
+    {
+      "date": "2026-08-10",
+      "status": "upcoming",
+      "title": "Zoning Committee follow-up vote on data center",
+      "summary": "A follow-up Zoning Committee vote was scheduled for Aug. 10. The outcome is not in the search results.",
+      "source_url": "https://atlpresscollective.com/2026/08/05/atlantans-continue-to-organize-ahead-of-zoning-committee-vote-on-west-end-data-center",
+      "source_title": "West End data center committee vote expected Monday"
+    },
+    {
+      "date": "2026-11-26",
+      "status": "planned",
+      "title": "Mall West End demolition and $450M redevelopment",
+      "summary": "Demolition of Mall West End is underway for a planned $450 million project with affordable housing, retail and student housing. First phase completion has moved from 2026 to 2028 on the developer's site.",
+      "source_url": "https://thegrio.com/2026/11/26/atlanta-mall-west-end-demolition-redevelopment",
+      "source_title": "Atlanta's Mall West End demolished for a planned $450 million"
+    },
+    {
+      "date": "2026-12-08",
+      "status": "upcoming",
+      "title": "Draft citywide zoning code open for comment",
+      "summary": "Mayor Dickens released a draft zoning ordinance that would expand where multifamily housing can be built. It is open for public comment, with a City Council vote expected in 2027.",
+      "source_url": "https://www.atlantanewsfirst.com/2026/12/08/atlanta-releases-draft-zoning-code-ahead-2027-council-vote",
+      "source_title": "Atlanta releases draft zoning code ahead of 2027 council vote"
+    }
+  ],
+  "gaps": [
+    {
+      "category": "groceries",
+      "label": "No full-service grocery confirmed nearby yet",
+      "description": "The Mall West End redevelopment lists 125,000 sq ft of retail including a grocery store, but the first phase is now listed for 2028. Meanwhile the station hosts a Tuesday pop-up produce stand.",
+      "relevant_because": "With no car, you need food reachable on foot or by transit.",
+      "city_status": "in_progress",
+      "city_action": "Mall West End is being demolished for redevelopment that includes a planned grocery store.",
+      "orgs": [
+        {
+          "name": "Atlanta Urban Development Corp.",
+          "type": "agency",
+          "contact": null,
+          "url": "https://beltline.org/press/press-release/city-of-atlanta-and-atlanta-urban-development-corp-announce-acquisition-of-historic-mall-west-end"
+        },
+        {
+          "name": "Organix Matters / Fresh MARTA Market",
+          "type": "nonprofit",
+          "contact": null,
+          "url": "https://itsmarta.com/west-end.aspx"
+        }
+      ],
+      "user_action": "Visit the Fresh MARTA Market at West End station on Tuesdays, 3-7pm.",
+      "confidence": "weak",
+      "sources": [
+        {
+          "title": "Atlanta's Mall West End is being demolished after more than 50 years",
+          "url": "https://www.facebook.com/GAFollowers/posts/atlantas-mall-west-end-is-being-demolished-after-more-than-50-years-in-the-commu/1609907690938799",
+          "quote": "125,000 square feet of retail (including a grocery store)"
+        },
+        {
+          "title": "MARTA West End station",
+          "url": "https://itsmarta.com/west-end.aspx",
+          "quote": "Fresh MARTA Market, a pop-up produce stand, every Tuesday from 3 \u2013 7pm"
+        },
+        {
+          "title": "Councilmember Jason Dozier, District 4, joined community leaders",
+          "url": "https://www.facebook.com/atlcouncil/posts/councilmember-jason-dozier-district-4-joined-community-leaders-local-businesses/1556025693235789",
+          "quote": "We definitely approve of the upcoming West End Mall redevelopment"
+        }
+      ]
+    },
+    {
+      "category": "transit",
+      "label": "Connections beyond the station are still being built out",
+      "description": "West End station has rail and many bus routes. A free autonomous shuttle pilot links it to the Beltline and Lee + White, and Metropolitan Parkway rapid bus construction has begun.",
+      "relevant_because": "You rely on transit for kids' trips to school, groceries and care.",
+      "city_status": "in_progress",
+      "city_action": "ATL Spoke 12-month pilot is running, and MARTA has begun construction on the Metropolitan Parkway ART route.",
+      "orgs": [
+        {
+          "name": "MARTA",
+          "type": "agency",
+          "contact": "404-848-5000",
+          "url": "https://itsmarta.com/west-end.aspx"
+        },
+        {
+          "name": "Atlanta Beltline, Inc.",
+          "type": "agency",
+          "contact": null,
+          "url": "https://www.masstransitmag.com/alt-mobility/autonomous-vehicles/news/55383618/atlanta-beltline-inc-atlanta-beltline-launches-atl-spoke-autonomous-shuttle-pilot-service"
+        }
+      ],
+      "user_action": "Check MARTA bus routes serving West End station and the ATL Spoke shuttle stops before planning school or grocery trips.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Atlanta Beltline launches ATL Spoke autonomous shuttle pilot service",
+          "url": "https://www.masstransitmag.com/alt-mobility/autonomous-vehicles/news/55383618/atlanta-beltline-inc-atlanta-beltline-launches-atl-spoke-autonomous-shuttle-pilot-service",
+          "quote": "free autonomous community shuttle pilot service connecting the West End MARTA Station"
+        },
+        {
+          "title": "MARTA kicks off construction of next new transit lines",
+          "url": "https://atlanta.urbanize.city/post/marta-starts-construction-art-next-new-transit-line-arterial-rapid",
+          "quote": "It will link MARTA's West End Station to Cleveland Avenue"
+        },
+        {
+          "title": "West End station (MARTA) - Wikipedia",
+          "url": "http://en.wikipedia.org/wiki/West_End_station_(MARTA)",
+          "quote": "Location | 680 Lee Street SW Atlanta, Georgia 30310"
+        }
+      ]
+    },
+    {
+      "category": "schools",
+      "label": "School closures may affect your kids' assignment",
+      "description": "APS will close or repurpose 16 schools starting 2027. The search results do not list which schools, so it is unclear whether a nearby school is affected.",
+      "relevant_because": "Closures can change walking distance and transit routes to school.",
+      "city_status": "in_progress",
+      "city_action": "APS board approved APS Forward 2040, with closures and boundary changes starting in 2027.",
+      "orgs": [
+        {
+          "name": "Atlanta Public Schools",
+          "type": "agency",
+          "contact": null,
+          "url": null
+        }
+      ],
+      "user_action": "Ask your kids' school or APS whether it is on the closure or repurposing list and how boundaries will change.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Atlanta School Board approves plan to close 16 schools",
+          "url": "https://civicatlanta.org/blog/2025-12-07-school-board-approves-school-closures",
+          "quote": "will close 16 schools starting in fall 2027"
+        },
+        {
+          "title": "Atlanta Public Schools approves plan to close or repurpose 16 schools",
+          "url": "https://www.fox5atlanta.com/news/atlanta-public-schools-aps-forward-closures-repurposing-vote",
+          "quote": "reshape boundaries, reassign staff and consolidate programs"
+        }
+      ]
+    },
+    {
+      "category": "zoning",
+      "label": "Data center proposed next to the station is unresolved",
+      "description": "Digital Realty's proposed data center near West End MARTA station was tabled. If the zoning amendment moves forward, data centers could be allowed near MARTA stations and the Beltline. Several NPUs opposed it and prefer homes or groceries.",
+      "relevant_because": "The site is a short walk from your address and affects what gets built near the station.",
+      "city_status": "in_progress",
+      "city_action": "Zoning Committee tabled the legislation; a follow-up vote was scheduled for Aug. 10.",
+      "orgs": [
+        {
+          "name": "Atlanta City Council Zoning Committee",
+          "type": "council",
+          "contact": null,
+          "url": null
+        },
+        {
+          "name": "NPU-V",
+          "type": "council",
+          "contact": null,
+          "url": null
+        }
+      ],
+      "user_action": "Attend your NPU-T meeting and contact your District 4 council office to share views on land use near the station.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "$500M data center in Adair Park tabled",
+          "url": "https://www.ajc.com/business/2026/07/atlanta-data-center-tabled-but-developer-remains-committed-to-vision",
+          "quote": "voted 6-1 on Monday to table legislation"
+        },
+        {
+          "title": "Residents fight data center expansion in south Atlanta",
+          "url": "https://roughdraftatlanta.com/2026/08/05/atlanta-residents-protest-digital-realty",
+          "quote": "any data center developer will be allowed to build near MARTA stations and the Beltline"
+        },
+        {
+          "title": "NAACP LDF letter to Atlanta City Council",
+          "url": "https://www.naacpldf.org/wp-content/uploads/Atlanta-City-Council-data-center-letter-8.17-FINAL-2.pdf",
+          "quote": "prefer the land to be used for the development of homes, grocery stores, or other walkable developments"
+        }
+      ]
+    },
+    {
+      "category": "housing",
+      "label": "Affordable housing for renters depends on pending plans",
+      "description": "Mall West End plans include about 900 mixed-income units. A nonprofit affordable-housing proposal faced a Zoning Review Board denial recommendation. The citywide zoning rewrite is not yet adopted.",
+      "relevant_because": "As a renter, new supply and affordability rules affect your housing stability.",
+      "city_status": "in_progress",
+      "city_action": "Mall redevelopment is underway; the zoning rewrite vote is expected in 2027.",
+      "orgs": [
+        {
+          "name": "Atlanta Land Trust",
+          "type": "nonprofit",
+          "contact": null,
+          "url": null
+        }
+      ],
+      "user_action": "Comment on the draft zoning code and ask NPU-T how mixed-income units at Mall West End will be priced.",
+      "confidence": "weak",
+      "sources": [
+        {
+          "title": "Atlanta's Zoning Rewrite Won't Fix West End Affordability Yet",
+          "url": "https://theslyteam.com/blog/west-ends-affordable-housing-math-doesnt-wait-on-atlantas-zoning-rewrite",
+          "quote": "the Zoning Review Board recommended denial"
+        },
+        {
+          "title": "Atlanta's Mall West End is being demolished after more than 50 years",
+          "url": "https://www.facebook.com/GAFollowers/posts/atlantas-mall-west-end-is-being-demolished-after-more-than-50-years-in-the-commu/1609907690938799",
+          "quote": "900 mixed-income residential units"
+        }
+      ]
+    }
+  ],
+  "voice": {
+    "council_member": {
+      "name": "Jason Dozier",
+      "district": "District 4",
+      "contact": null,
+      "url": "https://citycouncil.atlantaga.gov/council-members"
+    },
+    "npu": {
+      "name": "NPU-T",
+      "meets": "2nd Wednesday 7pm (1200 White St SW Suite 4070 / online) per nputatlanta.com",
+      "url": "https://www.atlantaga.gov/government/departments/city-planning/neighborhood-planning-units/neighborhood-and-npu-contacts"
+    },
+    "meetings": [
+      {
+        "title": "City Council Zoning Committee",
+        "date": null,
+        "url": "https://citycouncil.atlantaga.gov/"
+      }
+    ],
+    "associations": [
+      {
+        "name": "West End Neighborhood Association",
+        "type": "association",
+        "contact": "555 Hopkins St SW, Atlanta",
+        "url": "https://www.facebook.com/wenaatl"
+      },
+      {
+        "name": "West End Neighborhood Development (WEND)",
+        "type": "nonprofit",
+        "contact": null,
+        "url": "https://www.documenters.org/assignments/west-end-neighborhood-development-wend-14334"
+      },
+      {
+        "name": "West End Coalition Group",
+        "type": "association",
+        "contact": "Meets third Tuesday monthly, 7:30pm, Westview Lofts, 1530 Ralph David Abernathy Blvd.",
+        "url": "https://en.wikipedia.org/wiki/Westview,_Atlanta"
+      },
+      {
+        "name": "Neighborhood Planning Unit T (NPU-T)",
+        "type": "council",
+        "contact": null,
+        "url": "https://www.atlantaga.gov/government/departments/city-planning/neighborhood-planning-units"
+      }
+    ]
+  },
+  "places": [
+    {
+      "name": "Your search: 680 LEE ST SW, ATLANTA, GA, 30310",
+      "kind": "home",
+      "lat": 33.737318315006,
+      "lon": -84.414012221377
+    },
+    {
+      "name": "West End MARTA station",
+      "kind": "transit",
+      "lat": 33.737318315006,
+      "lon": -84.414012221377
+    },
+    {
+      "name": "Proposed data center site",
+      "kind": "development",
+      "lat": 33.738287298291,
+      "lon": -84.412977928176
+    },
+    {
+      "name": "West End Mall redevelopment site",
+      "kind": "development",
+      "lat": 33.740589082023,
+      "lon": -84.415543693685
+    },
+    {
+      "name": "West End Neighborhood Association",
+      "kind": "other",
+      "lat": 33.739767259062,
+      "lon": -84.430724639475
+    },
+    {
+      "name": "Westview Lofts (West End Coalition meetings)",
+      "kind": "other",
+      "lat": 33.74299579942,
+      "lon": -84.437515468119
+    },
+    {
+      "name": "Lee + White townhome and housing area",
+      "kind": "development",
+      "lat": 33.734611313117,
+      "lon": -84.425556232805
+    }
+  ],
+  "watch": {
+    "last_checked": "2026-12-12T14:16:16",
+    "changes": []
+  },
+  "sources": [
+    {
+      "title": "Atlanta's Mall West End is being demolished after more than 50 years",
+      "url": "https://www.facebook.com/GAFollowers/posts/atlantas-mall-west-end-is-being-demolished-after-more-than-50-years-in-the-commu/1609907690938799",
+      "quote": null
+    },
+    {
+      "title": "MARTA West End station",
+      "url": "https://itsmarta.com/west-end.aspx",
+      "quote": null
+    },
+    {
+      "title": "Councilmember Jason Dozier, District 4, joined community leaders",
+      "url": "https://www.facebook.com/atlcouncil/posts/councilmember-jason-dozier-district-4-joined-community-leaders-local-businesses/1556025693235789",
+      "quote": null
+    },
+    {
+      "title": "Atlanta Beltline launches ATL Spoke autonomous shuttle pilot service",
+      "url": "https://www.masstransitmag.com/alt-mobility/autonomous-vehicles/news/55383618/atlanta-beltline-inc-atlanta-beltline-launches-atl-spoke-autonomous-shuttle-pilot-service",
+      "quote": null
+    },
+    {
+      "title": "MARTA kicks off construction of next new transit lines",
+      "url": "https://atlanta.urbanize.city/post/marta-starts-construction-art-next-new-transit-line-arterial-rapid",
+      "quote": null
+    },
+    {
+      "title": "West End station (MARTA) - Wikipedia",
+      "url": "http://en.wikipedia.org/wiki/West_End_station_(MARTA)",
+      "quote": null
+    },
+    {
+      "title": "Atlanta School Board approves plan to close 16 schools",
+      "url": "https://civicatlanta.org/blog/2025-12-07-school-board-approves-school-closures",
+      "quote": null
+    },
+    {
+      "title": "Atlanta Public Schools approves plan to close or repurpose 16 schools",
+      "url": "https://www.fox5atlanta.com/news/atlanta-public-schools-aps-forward-closures-repurposing-vote",
+      "quote": null
+    },
+    {
+      "title": "$500M data center in Adair Park tabled",
+      "url": "https://www.ajc.com/business/2026/07/atlanta-data-center-tabled-but-developer-remains-committed-to-vision",
+      "quote": null
+    },
+    {
+      "title": "Residents fight data center expansion in south Atlanta",
+      "url": "https://roughdraftatlanta.com/2026/08/05/atlanta-residents-protest-digital-realty",
+      "quote": null
+    },
+    {
+      "title": "NAACP LDF letter to Atlanta City Council",
+      "url": "https://www.naacpldf.org/wp-content/uploads/Atlanta-City-Council-data-center-letter-8.17-FINAL-2.pdf",
+      "quote": null
+    },
+    {
+      "title": "Atlanta's Zoning Rewrite Won't Fix West End Affordability Yet",
+      "url": "https://theslyteam.com/blog/west-ends-affordable-housing-math-doesnt-wait-on-atlantas-zoning-rewrite",
+      "quote": null
+    },
+    {
+      "title": "West End data center committee vote expected Monday",
+      "url": "https://atlpresscollective.com/2026/08/05/atlantans-continue-to-organize-ahead-of-zoning-committee-vote-on-west-end-data-center",
+      "quote": null
+    },
+    {
+      "title": "Atlanta's Mall West End demolished for a planned $450 million",
+      "url": "https://thegrio.com/2026/11/26/atlanta-mall-west-end-demolition-redevelopment",
+      "quote": null
+    },
+    {
+      "title": "Atlanta releases draft zoning code ahead of 2027 council vote",
+      "url": "https://www.atlantanewsfirst.com/2026/12/08/atlanta-releases-draft-zoning-code-ahead-2027-council-vote",
+      "quote": null
+    }
+  ]
+}

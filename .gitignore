@@ -12,3 +12,6 @@ data/cache/*
 
 # Mockups (not ready to share yet)
 docs/mockups/*.html
+
+# Local run output
+data/latest_briefing.json
