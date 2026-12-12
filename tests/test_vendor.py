@@ -109,3 +109,23 @@ def test_compare_prices_never_raises(monkeypatch):
     monkeypatch.setattr(vendor, "_claude", boom)
     monkeypatch.setattr(vendor, "cached", lambda ns, payload, fn: fn())
     assert vendor.compare_prices(Q, GEO, [Competitor(name="X")]) is None
+
+
+def test_optional_features_can_be_switched_off(monkeypatch):
+    called = []
+    monkeypatch.setattr(vendor, "parse_vendor_question", lambda q: Q)
+    monkeypatch.setattr(vendor, "locate", lambda p: GEO)
+    monkeypatch.setattr(vendor, "_stations", lambda: STATIONS)
+    monkeypatch.setattr(vendor, "search_many", lambda qs, max_workers=9: [])
+    monkeypatch.setattr(vendor, "analyze_market", lambda *a: vendor._Market(
+        competitors=[], competition=_factor("competition"), demand=_factor("demand")))
+    monkeypatch.setattr(vendor, "analyze_site", lambda *a: vendor._Site(
+        transit=_factor("transit"), footfall=_factor("footfall"), parking=_factor("parking"), risks=_factor("risks")))
+    monkeypatch.setattr(vendor, "write_verdict", lambda *a: Verdict(rating="mixed", headline="h", summary="s"))
+    monkeypatch.setattr(vendor, "deep_reviews", lambda *a: called.append("deep") or (a[2], a[3]))
+    monkeypatch.setattr(vendor, "compare_prices", lambda *a: called.append("prices"))
+    monkeypatch.setattr(vendor, "recent_changes", lambda *a: called.append("monitor"))
+    r = vendor.build_vendor_report("x", deep=False, prices=False, monitor=False)
+    assert called == [] and r.price_comparison is None and r.recent_changes is None
+    vendor.build_vendor_report("x")
+    assert sorted(called) == ["deep", "monitor", "prices"]

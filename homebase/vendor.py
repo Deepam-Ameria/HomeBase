@@ -337,8 +337,17 @@ def _sources(factors: list[Factor], competitors: list[Competitor]) -> list[Sourc
 
 # ---------- Entry point ----------
 
-def build_vendor_report(question: str, progress: Optional[Progress] = None,
-                        deep: bool = True) -> VendorReport:
+def build_vendor_report(question: str, progress: Optional[Progress] = None, *,
+                        deep: bool = True, prices: bool = True, monitor: bool = True) -> VendorReport:
+    """Build the report. Optional features (each adds Tavily calls, none can fail the report):
+
+    deep:    read competitor review pages (Tavily search + extract) -> ratings, complaints, quotes  (+~15 s)
+    prices:  menu price comparison across competitors (Tavily search per competitor)              (+~0 s, runs in parallel)
+    monitor: concept-relevant openings/closings from the past month (Tavily monitor pattern)       (+~0 s, runs in parallel)
+
+    A disabled feature leaves its field at its default (competitors unenriched, price_comparison=None,
+    recent_changes=None), so the frontend can hide that section when the field is empty.
+    """
     say = progress or (lambda m: None)
     say("Understanding your business idea…")
     q = parse_vendor_question(question)
@@ -349,9 +358,9 @@ def build_vendor_report(question: str, progress: Optional[Progress] = None,
 
     say(f"Searching competitors, reviews, foot traffic and parking around {geo.neighborhood or q.place}…")
     with ThreadPoolExecutor(max_workers=1) as watch_pool:
-        fw = watch_pool.submit(recent_changes, q, geo)
+        fw = watch_pool.submit(recent_changes, q, geo) if monitor else None
         results = search_many(plan_vendor_queries(q, geo), max_workers=9)
-    changes = fw.result()
+    changes = fw.result() if fw else None
 
     say(f"Reading {len(results)} sources…")
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -360,12 +369,13 @@ def build_vendor_report(question: str, progress: Optional[Progress] = None,
 
     factors = [site.transit, market.competition, market.demand, site.footfall, site.parking, site.risks]
     competitors, opportunities = market.competitors, market.opportunities
-    say("Comparing menu prices and reading competitor reviews…")
+    if prices or deep:
+        say(" and ".join(x for x, on in (("Comparing menu prices", prices), ("reading competitor reviews", deep)) if on) + "…")
     with ThreadPoolExecutor(max_workers=2) as pool:
-        fp = pool.submit(compare_prices, q, geo, competitors)
+        fp = pool.submit(compare_prices, q, geo, competitors) if prices else None
         if deep:
             competitors, opportunities = deep_reviews(q, geo, competitors, opportunities, say)
-        prices = fp.result()
+        price_table = fp.result() if fp else None
 
     say("Writing the verdict and mapping competitors…")
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -385,7 +395,7 @@ def build_vendor_report(question: str, progress: Optional[Progress] = None,
                                   note=f"{station.walk_min} min walk"))
     places += pins
 
-    return VendorReport(query=q, geo=geo, verdict=verdict, factors=factors, competitors=competitors, price_comparison=prices,
+    return VendorReport(query=q, geo=geo, verdict=verdict, factors=factors, competitors=competitors, price_comparison=price_table,
                         recent_changes=changes,
                         nearest_station=station, places=places, sources=_sources(factors, competitors),
                         generated_at=datetime.now().isoformat(timespec="seconds"))

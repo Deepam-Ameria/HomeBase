@@ -55,14 +55,17 @@ for col, (label, q) in zip(cols, EXAMPLES.items()):
 
 question = st.text_area("Describe your idea and where", key="question", height=80,
                         placeholder="e.g. I want to open a late-night taco truck near Georgia Tech")
-deep = st.toggle("Read competitor reviews in depth (slower, more insight)", value=True)
+t1, t2, t3 = st.columns(3)
+deep = t1.toggle("Read competitor reviews in depth", value=True, help="Tavily search + extract on review pages (+~15 s)")
+prices_on = t2.toggle("Price check on competitors", value=True, help="Menu prices for common items")
+monitor_on = t3.toggle("What changed nearby", value=True, help="Tavily monitor: openings/closings, past 30 days")
 go = st.button("Scout this spot →", type="primary")
 
 if go and question.strip():
     with st.status("Scouting…", expanded=True) as status:
         t0 = time.time()
         try:
-            report = build_vendor_report(question.strip(), deep=deep,
+            report = build_vendor_report(question.strip(), deep=deep, prices=prices_on, monitor=monitor_on,
                                          progress=lambda m: st.write(f"`{time.time() - t0:4.0f}s` {m}"))
         except Exception as exc:
             status.update(label="Something went wrong", state="error")
@@ -142,14 +145,15 @@ if v.get("next_steps"):
 
 # ---------- Recent changes (Tavily monitor) ----------
 rc = r.get("recent_changes")
-st.subheader(f"📡 What changed nearby: {r['query']['concept']} openings and closings, past 30 days")
-if rc and rc.get("changes"):
-    for c in rc["changes"]:
-        link = f" · [source ↗]({c['source_url']})" if c.get("source_url") else ""
-        st.markdown(f"- **{c.get('date') or ''}** {c['summary'].replace('$', chr(92) + '$')}{link}")
-    st.caption(f"Checked live with Tavily at {rc.get('last_checked', '')}.")
-else:
-    st.caption("No relevant openings or closings found in the past month.")
+if rc is not None:  # None = feature switched off -> hide the section
+    st.subheader(f"📡 What changed nearby: {r['query']['concept']} openings and closings, past 30 days")
+    if rc.get("changes"):
+        for c in rc["changes"]:
+            link = f" · [source ↗]({c['source_url']})" if c.get("source_url") else ""
+            st.markdown(f"- **{c.get('date') or ''}** {c['summary'].replace('$', chr(92) + '$')}{link}")
+        st.caption(f"Checked live with Tavily at {rc.get('last_checked', '')}.")
+    else:
+        st.caption("No relevant openings or closings found in the past month.")
 
 # ---------- Price comparison ----------
 pc = r.get("price_comparison")

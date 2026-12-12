@@ -44,6 +44,24 @@
 
 ---
 
+## 2b. Optional features (integration switches)
+
+```python
+from homebase.vendor import build_vendor_report
+
+report = build_vendor_report(question, progress=print,
+                             deep=True,      # read competitor review pages: ratings, complaints, quotes (+~15 s)
+                             prices=True,    # 💵 price check on competitors -> report.price_comparison
+                             monitor=True)   # 📡 what changed nearby (Tavily monitor) -> report.recent_changes
+```
+
+- All three default to **on**. Switch one off and its field stays empty (`price_comparison=None`, `recent_changes=None`, competitors without quotes), so the UI just hides that section.
+- None of them can fail the report: if one errors, its field is left empty.
+- **Price check:** one Tavily search per competitor for menu prices. Claude builds a table of 3–4 common items (e.g. single taco, quesadilla) with the source type (restaurant site / menu site / delivery app) and a suggested price point. Delivery-app prices run higher than in-store.
+- **What changed nearby (Tavily monitor):** live searches for openings and closings from the past 30 days, kept only if they mention the neighborhood **and** the business type. Tagged 🟢 opening / 🔴 closing. Always fetched live (2–5 s), so even saved examples show today's news. Stronger for coffee / Old Fourth Ward than for tacos / West End.
+
+---
+
 ## 3. Can you trust it? (sources and checks)
 
 | What | Source | Trust |
