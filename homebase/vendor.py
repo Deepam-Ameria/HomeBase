@@ -13,9 +13,11 @@ from __future__ import annotations
 
 import json
 import math
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from functools import lru_cache
+from pathlib import Path
 from typing import Callable, Optional
 
 from pydantic import BaseModel, Field
@@ -24,9 +26,10 @@ from homebase.agents.claude import client as claude_client
 from homebase.config import CLAUDE_MODEL, DATA_DIR, cached
 from homebase.geo.locate import census_geocode, locate
 from homebase.models.briefing import Geo, Source
-from homebase.models.vendor import (Competitor, Factor, Station, Verdict, VendorPlace, VendorPlaceKind,
-                                    VendorQuery, VendorReport)
+from homebase.models.vendor import (Competitor, Factor, PriceComparison, Station, Verdict, VendorPlace,
+                                    VendorPlaceKind, VendorQuery, VendorReport)
 from homebase.tavily.client import ATL_NEWS_DOMAINS, extract, search, search_many
+from homebase.vendor_watch import watch_concept
 
 REVIEW_DOMAINS = ["yelp.com", "theinfatuation.com", "atlanta.eater.com", "atlantamagazine.com",
                   "tripadvisor.com", "ajc.com", "whatnow.com", "atlantaeats.com", "roughdraftatlanta.com"]
@@ -260,6 +263,55 @@ def deep_reviews(q: VendorQuery, geo: Geo, competitors: list[Competitor], opport
     return e.competitors, e.opportunities or opportunities
 
 
+# ---------- 5c. Price comparison (search snippets from menus, delivery apps, menu sites) ----------
+
+def find_menu_prices(q: VendorQuery, geo: Geo, competitors: list[Competitor]) -> list[dict]:
+    area = f"{geo.neighborhood or q.place} Atlanta"
+
+    def one(c: Competitor) -> list[dict]:
+        name = c.name.split(" - ")[0].strip()
+        try:
+            res = search(f"{name} {area} menu prices {q.concept}", max_results=4)
+        except Exception:
+            return []
+        return [{**r, "competitor": c.name} for r in res.get("results", []) if "$" in (r.get("content") or "")]
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        return [r for rows in pool.map(one, competitors[:6]) for r in rows]
+
+
+def compare_prices(q: VendorQuery, geo: Geo, competitors: list[Competitor]) -> Optional[PriceComparison]:
+    results = find_menu_prices(q, geo, competitors)
+    if not results:
+        return None
+    text = "\n\n".join(f"[{r['competitor']}] URL: {r['url']}\n{(r.get('content') or '')[:700]}" for r in results)
+    system = (f"Build a price comparison for a new {q.business_type} in {geo.neighborhood or q.place}, Atlanta. "
+              "Pick 3-4 common items most competitors sell (e.g. 'Single taco', 'Burrito', 'Quesadilla', "
+              "'Combo plate'; for coffee: 'Drip coffee', 'Latte', 'Cold brew', 'Pastry'). One row per competitor "
+              "using ONLY prices printed in its results. IGNORE results for other cities or locations (e.g. a "
+              "same-name restaurant elsewhere). source_type: 'delivery app' for Uber Eats/DoorDash/Grubhub "
+              "(prices often higher than in-store), 'restaurant site' for its own site, 'menu site' for "
+              "aggregators, 'review' for review articles. Leave price null if not found; never guess. "
+              "insight: one sentence with the typical range and a suggested competitive price point.")
+    payload = {"c": [c.name for c in competitors], "u": [r["url"] for r in results], "m": CLAUDE_MODEL}
+    try:
+        return PriceComparison.model_validate(cached("vendor-prices", payload, lambda: _claude(
+            PriceComparison, system, text, 4000)))
+    except Exception:  # price table is a bonus; never fail the report over it
+        return None
+
+
+# ---------- 5d. Recent changes (Tavily monitor, concept-relevant) ----------
+
+def recent_changes(q: VendorQuery, geo: Geo):
+    """All relevant openings/closings from the past month. A fresh baseline each run, so the report always
+    lists the month's changes; 'new since last check' uses watch_concept with the persistent baseline."""
+    try:
+        return watch_concept(q, geo, watch_dir=Path(tempfile.mkdtemp(prefix="sitescout-watch-")))
+    except Exception:
+        return None
+
+
 # ---------- 6. Pins ----------
 
 def _pin(name: str, kind: str, address: Optional[str], note: Optional[str] = None) -> Optional[VendorPlace]:
@@ -296,7 +348,10 @@ def build_vendor_report(question: str, progress: Optional[Progress] = None,
     station = nearest_station(geo)
 
     say(f"Searching competitors, reviews, foot traffic and parking around {geo.neighborhood or q.place}…")
-    results = search_many(plan_vendor_queries(q, geo), max_workers=9)
+    with ThreadPoolExecutor(max_workers=1) as watch_pool:
+        fw = watch_pool.submit(recent_changes, q, geo)
+        results = search_many(plan_vendor_queries(q, geo), max_workers=9)
+    changes = fw.result()
 
     say(f"Reading {len(results)} sources…")
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -305,9 +360,12 @@ def build_vendor_report(question: str, progress: Optional[Progress] = None,
 
     factors = [site.transit, market.competition, market.demand, site.footfall, site.parking, site.risks]
     competitors, opportunities = market.competitors, market.opportunities
-    if deep:
-        say("Finding readable reviews for each competitor…")
-        competitors, opportunities = deep_reviews(q, geo, competitors, opportunities, say)
+    say("Comparing menu prices and reading competitor reviews…")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        fp = pool.submit(compare_prices, q, geo, competitors)
+        if deep:
+            competitors, opportunities = deep_reviews(q, geo, competitors, opportunities, say)
+        prices = fp.result()
 
     say("Writing the verdict and mapping competitors…")
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -327,6 +385,7 @@ def build_vendor_report(question: str, progress: Optional[Progress] = None,
                                   note=f"{station.walk_min} min walk"))
     places += pins
 
-    return VendorReport(query=q, geo=geo, verdict=verdict, factors=factors, competitors=competitors,
+    return VendorReport(query=q, geo=geo, verdict=verdict, factors=factors, competitors=competitors, price_comparison=prices,
+                        recent_changes=changes,
                         nearest_station=station, places=places, sources=_sources(factors, competitors),
                         generated_at=datetime.now().isoformat(timespec="seconds"))

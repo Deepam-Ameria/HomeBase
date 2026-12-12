@@ -8,7 +8,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from homebase.models.briefing import Geo, Source
+from homebase.models.briefing import Geo, Source, Watch
 
 Signal = Literal["good", "ok", "concern", "unknown"]
 FactorKey = Literal["transit", "competition", "demand", "footfall", "parking", "risks"]
@@ -68,6 +68,25 @@ class Verdict(BaseModel):
     next_steps: list[str] = Field(default_factory=list)
 
 
+class PriceCell(BaseModel):
+    item: str                                # one of PriceComparison.items
+    price: Optional[float] = None            # dollars, as printed
+    note: Optional[str] = None               # e.g. "2 tacos", "lunch special"
+
+
+class PriceRow(BaseModel):
+    competitor: str
+    prices: list[PriceCell] = Field(default_factory=list)
+    source_url: Optional[str] = None
+    source_type: Literal["restaurant site", "delivery app", "menu site", "review"] = "menu site"
+
+
+class PriceComparison(BaseModel):
+    items: list[str] = Field(default_factory=list)          # 3-4 common items, e.g. "Single taco"
+    rows: list[PriceRow] = Field(default_factory=list)
+    insight: str = ""                                        # one sentence: typical range + suggested price point
+
+
 class VendorReport(BaseModel):
     query: VendorQuery
     geo: Geo
@@ -76,5 +95,7 @@ class VendorReport(BaseModel):
     competitors: list[Competitor] = Field(default_factory=list)
     nearest_station: Optional[Station] = None
     places: list[VendorPlace] = Field(default_factory=list)
+    price_comparison: Optional[PriceComparison] = None
+    recent_changes: Optional[Watch] = None   # Tavily monitor: concept-relevant openings/closings, past 30 days
     sources: list[Source] = Field(default_factory=list)
     generated_at: Optional[str] = None

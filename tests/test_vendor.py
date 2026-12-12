@@ -56,6 +56,8 @@ def test_build_vendor_report_end_to_end(monkeypatch):
     monkeypatch.setattr(vendor, "write_verdict", lambda *a: Verdict(rating="promising", headline="h", summary="s"))
     monkeypatch.setattr(vendor, "census_geocode", lambda a: {"lat": 33.74, "lon": -84.41, "matched": a})
     monkeypatch.setattr(vendor, "deep_reviews", lambda q, g, c, o, say: (c, o + ["from reviews"]))
+    monkeypatch.setattr(vendor, "compare_prices", lambda q, g, c: None)
+    monkeypatch.setattr(vendor, "recent_changes", lambda q, g: None)
 
     r = vendor.build_vendor_report("taco?", progress=msgs.append)
 
@@ -93,3 +95,17 @@ def test_deep_reviews_uses_enriched_output(monkeypatch):
     monkeypatch.setattr(vendor, "enrich_competitors", lambda q, c, o, p: enriched)
     comps, opps = vendor.deep_reviews(Q, GEO, [Competitor(name="X")], ["o"])
     assert comps[0].review_quotes == ["great"] and opps == ["faster service"]
+
+
+def test_compare_prices_none_without_results(monkeypatch):
+    monkeypatch.setattr(vendor, "find_menu_prices", lambda q, g, c: [])
+    assert vendor.compare_prices(Q, GEO, [Competitor(name="X")]) is None
+
+
+def test_compare_prices_never_raises(monkeypatch):
+    monkeypatch.setattr(vendor, "find_menu_prices", lambda q, g, c: [{"competitor": "X", "url": "u", "content": "$4"}])
+    def boom(*a, **k):
+        raise RuntimeError("overloaded")
+    monkeypatch.setattr(vendor, "_claude", boom)
+    monkeypatch.setattr(vendor, "cached", lambda ns, payload, fn: fn())
+    assert vendor.compare_prices(Q, GEO, [Competitor(name="X")]) is None

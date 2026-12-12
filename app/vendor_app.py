@@ -140,6 +140,36 @@ if v.get("next_steps"):
         for s in v["next_steps"]:
             st.markdown(f"- {s}")
 
+# ---------- Recent changes (Tavily monitor) ----------
+rc = r.get("recent_changes")
+st.subheader(f"📡 What changed nearby: {r['query']['concept']} openings and closings, past 30 days")
+if rc and rc.get("changes"):
+    for c in rc["changes"]:
+        link = f" · [source ↗]({c['source_url']})" if c.get("source_url") else ""
+        st.markdown(f"- **{c.get('date') or ''}** {c['summary'].replace('$', chr(92) + '$')}{link}")
+    st.caption(f"Checked live with Tavily at {rc.get('last_checked', '')}.")
+else:
+    st.caption("No relevant openings or closings found in the past month.")
+
+# ---------- Price comparison ----------
+pc = r.get("price_comparison")
+if pc and pc.get("rows"):
+    st.subheader("💵 Price check: what competitors charge")
+    table = []
+    for row in pc["rows"]:
+        cells = {c["item"]: c["price"] for c in row["prices"]}
+        line = {"Competitor": row["competitor"]}
+        for item in pc["items"]:
+            line[item] = f"${cells[item]:.2f}" if cells.get(item) is not None else "–"
+        line["Source"] = row["source_type"]
+        line["Link"] = row.get("source_url")
+        table.append(line)
+    st.dataframe(table, hide_index=True, use_container_width=True,
+                 column_config={"Link": st.column_config.LinkColumn("Link", display_text="menu ↗")})
+    if pc.get("insight"):
+        st.info("💡 " + pc["insight"].replace("$", "\\$"))
+    st.caption("Prices as printed on menus, menu sites and delivery apps. Delivery-app prices are often higher than in-store.")
+
 # ---------- Competitors ----------
 st.subheader("🍴 Competitors and what customers say")
 for c in r["competitors"]:
