@@ -1,0 +1,14 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Cached Tavily/Claude results
+data/cache/*
+!data/cache/.gitkeep
+
+# Mockups (not ready to share yet)
+docs/mockups/*.html
