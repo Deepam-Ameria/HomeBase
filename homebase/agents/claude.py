@@ -27,8 +27,9 @@ class ParsedQuestion(BaseModel):
     situation: list[str] = Field(default_factory=list,
                                  description="Short user circumstances, e.g. 'kids', 'no car', 'senior', 'buying a lot'.")
     concerns: list[str] = Field(default_factory=list,
-                                description="Topics to check, from: groceries, healthcare, pharmacy, childcare, "
-                                            "schools, transit, parks, safety, development, zoning, flooding.")
+                                description="Topics to check, from: property_tax, rent, eviction, home_repair, "
+                                            "anti_displacement, development, zoning, groceries, healthcare, "
+                                            "pharmacy, childcare, schools, transit.")
 
 
 class PlaceToMap(BaseModel):
@@ -61,18 +62,22 @@ def _tool_call(name: str, description: str, model: type[BaseModel], system: str,
 
 
 def parse_question(question: str) -> ParsedQuestion:
-    data = cached("parse", {"q": question, "m": CLAUDE_MODEL}, lambda: _tool_call(
+    data = cached("parse", {"q": question, "m": CLAUDE_MODEL, "lens": "stay-v1"}, lambda: _tool_call(
         "record_question", "Record the parsed question.", ParsedQuestion,
         system="You extract structured fields from a resident's question about a place in Atlanta, GA. "
-               "Always pick 3-5 concerns that matter for their situation; include development and zoning.",
+               "Always pick 4-6 concerns that matter for their situation; always include anti_displacement and "
+               "development, plus property_tax for owners or rent and eviction for renters.",
         user=question, max_tokens=2000))
     return ParsedQuestion.model_validate(data)
 
 
 # ---------- 2. Write the briefing from evidence ----------
 
-SYSTEM_BRIEFING = """You write a civic briefing for an Atlanta resident: what the city decided, what's coming,
-what's missing nearby, and who is fixing it. You are NOT a real-estate app: no prices, no property ratings.
+SYSTEM_BRIEFING = """You write a civic briefing for a long-time Atlanta resident who wants to STAY in their
+neighborhood as it changes (Beltline, new apartments, redevelopment, rising property taxes and rents).
+Answer: what is changing around them, what puts them at risk of being priced or pushed out, which city, county
+and nonprofit programs protect them and whether they likely qualify, and how to have a say before decisions.
+You are NOT a real-estate app: no home values to sell at, no property ratings, no investment framing.
 
 Rules:
 - Use ONLY the numbered search results provided. Every timeline item and gap must cite a source URL from them.
@@ -87,7 +92,12 @@ Rules:
   copied from the text; source_count = number of distinct URLs you cited.
 - places_to_map: up to 6 specific places with street addresses that appear in the results
   (clinics, groceries, MARTA stations, development sites, hearing locations).
-- user_action: one concrete step (attend NPU meeting, contact council office, etc.).
+- gaps are displacement risks or missing protections first (rising property tax, rent increases, eviction risk,
+  home repairs a fixed-income owner can't afford, loss of affordable units, services closing), then other gaps.
+  category is one of: property_tax, rent, eviction, home_repair, affordable_housing, development, services.
+  orgs = the specific programs/agencies/nonprofits that help with that risk, named in the results.
+- user_action: one concrete step (apply for a named program, file a homestead exemption, call a tenant
+  hotline, attend the NPU vote, contact the council office).
 - Keep it tight: at most 6 timeline items, 5 gaps, 4 associations; each summary/description under 40 words."""
 
 
@@ -107,7 +117,7 @@ def write_briefing(question: str, geo: Geo, parsed: ParsedQuestion, results: lis
             f"User situation: {', '.join(parsed.situation) or 'not stated'}\n"
             f"Concerns: {', '.join(parsed.concerns)}\n\n"
             f"Search results:\n{_format_results(results)}")
-    payload = {"q": question, "geo": geo.model_dump(), "urls": [r.get("url") for r in results], "m": CLAUDE_MODEL}
+    payload = {"q": question, "geo": geo.model_dump(), "urls": [r.get("url") for r in results], "m": CLAUDE_MODEL, "lens": "stay-v1"}
     data = cached("briefing-llm", payload, lambda: _tool_call(
         "write_briefing", "Write the civic briefing sections.", LLMBriefing,
         system=SYSTEM_BRIEFING, user=user, max_tokens=16000))

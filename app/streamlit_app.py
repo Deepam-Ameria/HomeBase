@@ -24,9 +24,9 @@ st.set_page_config(page_title="HomeBase · Atlanta", layout="wide")
 e = html.escape
 
 DEMOS = {  # label -> pre-run briefing file (instant, offline-safe)
-    "West End · renter, kids, no car": "demo_briefing_west_end.json",
-    "Old Fourth Ward · buying a condo": "demo_briefing_old_fourth_ward.json",
-    "Adair Park · senior, needs healthcare": "demo_briefing_adair_park.json",
+    "West End · retired homeowner, rising taxes": "demo_stay_west_end_owner.json",
+    "Adair Park · renter with two kids": "demo_stay_adair_park_renter.json",
+    "Vine City · senior, house needs repairs": "demo_stay_vine_city_senior.json",
 }
 
 # ------------------------------------------------------------------ theme
@@ -119,22 +119,24 @@ def run_briefing(question: str) -> dict:
 
 def load_demo(file: str) -> dict:
     b = json.loads((ROOT / "data" / file).read_text(encoding="utf-8"))
-    with st.spinner("Loading map layers and contacts…"):
-        b["_enrich"] = enrich(b)
+    if not b.get("_enrich"):
+        with st.spinner("Loading map layers and contacts…"):
+            b["_enrich"] = enrich(b)
     return b
 
 
 # ------------------------------------------------------------------ header + ask
 st.markdown('<div class="hb-brand">HomeBase · City Hall Decoded · Atlanta</div>'
-            '<div class="hb-h1">Know what the city has planned for a place before you commit to it.</div>'
-            '<div class="hb-sub">Ask anything about an Atlanta address or neighborhood. HomeBase reads zoning decisions, '
-            'city pages, local news and community groups, cites every line, and tells you who to contact.</div>',
+            '<div class="hb-h1">Your neighborhood is changing. Here\'s how to stay in it.</div>'
+            '<div class="hb-sub">For long-time Atlanta residents facing new development, rising property taxes and rents. '
+            'HomeBase reads council and zoning decisions, city programs and local news, shows what is changing around '
+            'your home, which protections you may qualify for, and exactly who to call. Every line is cited.</div>',
             unsafe_allow_html=True)
 
 with st.form("ask", border=False):
     c1, c2 = st.columns([6, 1], vertical_alignment="bottom")
-    question = c1.text_input("Question", placeholder="e.g. I'm thinking of buying a house near 1015 Ralph David "
-                             "Abernathy Blvd. What's changing around it?", label_visibility="collapsed")
+    question = c1.text_input("Question", placeholder="e.g. I've rented near 1015 Ralph David Abernathy Blvd for 12 years. "
+                             "Is my building at risk, and what protects me?", label_visibility="collapsed")
     asked = c2.form_submit_button("Ask", type="primary", use_container_width=True)
 demo = st.pills("Or try a pre-run example", list(DEMOS), selection_mode="single", key="demo_pick")
 
@@ -168,7 +170,7 @@ facts = [("Neighborhood", geo.get("neighborhood")), ("NPU", geo.get("npu")),
          ("Sources", str(sv.get("source_count") or len(b.get("sources", []))))]
 facts_html = "".join(f'<span class="hb-fact"><span class="hb-label">{k}</span>&nbsp; <b>{e(str(v))}</b></span>'
                      for k, v in facts if v)
-st.markdown(f'<div class="hb-card"><div class="hb-label">Short version · {e(geo.get("matched_address") or "")}</div>'
+st.markdown(f'<div class="hb-card"><div class="hb-label">What this means for you · {e(geo.get("matched_address") or "")}</div>'
             f'<p class="hb-lede" style="margin-top:6px">{text}</p><div class="hb-facts">{facts_html}</div></div>',
             unsafe_allow_html=True)
 st.write("")
@@ -255,7 +257,7 @@ if not (extra.get("pois") or {}).get("healthcare") and not (extra.get("pois") or
 gaps = b.get("gaps", [])
 contacts = extra.get("gap_contacts") or []
 t_tl, t_gaps, t_voice, t_watch, t_src = st.tabs(
-    [f"City timeline ({len(events)})", f"Gaps & who to contact ({len(gaps)})", "Your voice", "Watch this area",
+    [f"City timeline ({len(events)})", f"Risks & who can help ({len(gaps)})", "Your voice", "Watch this area",
      f"Sources ({len(b.get('sources', []))})"])
 
 with t_tl:
@@ -291,7 +293,7 @@ def contact_block(c: dict) -> str:
 with t_gaps:
     situation = ", ".join((b.get("query") or {}).get("situation", []))
     st.caption(("Checked for: " + situation + ". " if situation else "") +
-               "Each gap shows what the city is doing, who else helps, and the officials to contact.")
+               "Each risk shows what the city is doing, which programs help, and the officials to contact.")
     for i, g in enumerate(gaps):
         cs = g.get("city_status") or ""
         with st.container(border=True):
@@ -328,8 +330,9 @@ with t_gaps:
                 st.code(f"Hello,\n\nI live near {geo.get('matched_address') or geo.get('neighborhood')} in "
                         f"{geo.get('neighborhood') or 'Atlanta'}{' (NPU-' + geo['npu'] + ')' if geo.get('npu') else ''}. "
                         f"I'm writing about: {g.get('label', '')}.\n\n{g.get('description', '')}\n\n"
-                        f"Could you tell me what the city is doing about this, the timeline, and how residents "
-                        f"can help?\n\nThank you,", language=None, wrap_lines=True)
+                        f"I'm a long-time resident and I want to be able to stay in my neighborhood. Could you tell me "
+                        f"which programs I may qualify for, what the city is doing about this, and how to apply?"
+                        f"\n\nThank you,", language=None, wrap_lines=True)
 
 with t_voice:
     v1, v2 = st.columns(2)

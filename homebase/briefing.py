@@ -21,6 +21,11 @@ from homebase.voice import build_voice
 from homebase.watch import check_area
 
 CONCERN_QUERIES = {
+    "property_tax": "property tax increase relief homestead exemption senior legacy homeowner",
+    "rent": "rent increase affordable apartments renters",
+    "eviction": "eviction tenant help legal aid renters rights",
+    "home_repair": "home repair grant program owner-occupied seniors",
+    "anti_displacement": "anti-displacement program legacy residents gentrification",
     "groceries": "grocery store food desert",
     "healthcare": "health clinic hospital primary care",
     "pharmacy": "pharmacy closing opening",
@@ -51,6 +56,10 @@ def plan_queries(geo: Geo, concerns: list[str]) -> list[dict]:
         {"label": "timeline", "query": f"{area} {npu} city of Atlanta plan project funded",
          "include_domains": ATL_GOV_DOMAINS},
         {"label": "associations", "query": f"{area} neighborhood association community organization"},
+        {"label": "anti_displacement", "query": f"{area} anti-displacement tax fund property tax relief legacy residents"},
+        {"label": "anti_displacement", "query": f"{area} anti-displacement program homeowners renters eligibility apply",
+         "include_domains": ATL_GOV_DOMAINS + ["westsidefuturefund.org", "atlantalegalaid.org", "atlantahousing.org",
+                                               "fultonassessor.org", "beltline.org"]},
     ]
     return queries
 
