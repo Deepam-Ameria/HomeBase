@@ -1,0 +1,420 @@
+{
+  "query": {
+    "question": "I'm thinking of opening a taco place near 680 Lee St SW in West End. Is it a good spot?",
+    "business_type": "taco restaurant",
+    "concept": "tacos",
+    "place": "680 Lee St SW, West End, Atlanta",
+    "notes": []
+  },
+  "geo": {
+    "lat": 33.737318315006,
+    "lon": -84.414012221377,
+    "city": "Atlanta",
+    "neighborhood": "West End",
+    "npu": "T",
+    "council_district": "4",
+    "matched_address": "680 LEE ST SW, ATLANTA, GA, 30310"
+  },
+  "verdict": {
+    "rating": "promising",
+    "headline": "Good West End spot: strong transit and foot traffic, weak taco rivals",
+    "summary": "The site sits by the MARTA West End station and Lee + White's steady foot traffic, with no well-loved taco leader nearby. The biggest risk is nearby construction from the Mall West End redevelopment, plus unclear parking costs and shifting parking policy at Lee + White. Local taco demand isn't directly measured, though new openings show operators see a market.",
+    "opportunities": [
+      "El Tesoro's West End outpost draws 'mid' feedback, so a stronger, more consistent taco product could stand out.",
+      "Few well-reviewed taco options appear near West End, leaving room for a quality-focused newcomer.",
+      "The closed Taco Bell near The Mall at West End leaves a gap in quick, affordable taco options.",
+      "Tacos Acapulco's $18 combo suggests a value-priced combo could compete."
+    ],
+    "next_steps": [
+      "Visit at lunch, dinner and weekend times to count foot traffic and see how El Tesoro, Cielito Lindo and Tacos Acapulco are doing.",
+      "Get real parking rates and the Lee + White paid-parking details, and ask landlords about construction timelines from the Mall West End redevelopment.",
+      "Test a taco menu and a value combo priced near Tacos Acapulco's $18, aimed at MARTA commuters, Atlanta University Center students and Beltline visitors."
+    ]
+  },
+  "factors": [
+    {
+      "key": "transit",
+      "label": "Transit access",
+      "signal": "good",
+      "finding": "The site is the MARTA West End station, 0.09 mi away, so customers and staff can arrive by rail or bus.",
+      "details": [
+        "West End station is at 680 Lee Street SW, with MARTA bus routes 1, 40, 58, 68, 71, 81, 94, 95, 155 and 832 connecting.",
+        "Five bus routes reach Atlanta University Center, West End Mall and Atlanta Technical College.",
+        "An Atlanta University Center shuttle also serves the station, linking Clark Atlanta, Morehouse and Spelman."
+      ],
+      "sources": [
+        {
+          "title": "West End station (MARTA)",
+          "url": "https://en.wikipedia.org/wiki/West_End_station_(MARTA)",
+          "quote": "Connections: MARTA Bus: 1, 40, 58, 68, 71, 81, 94, 95, 155, 832"
+        },
+        {
+          "title": "MARTA West End",
+          "url": "https://itsmarta.com/west-end.aspx",
+          "quote": "This station has local MARTA bus service as well as the Atlanta University Center Shuttle"
+        }
+      ]
+    },
+    {
+      "key": "competition",
+      "label": "Competition",
+      "signal": "ok",
+      "finding": "Several taco and Mexican spots serve West End, but few reviews and a mixed El Tesoro rating suggest no dominant, well-loved leader.",
+      "details": [
+        "El Tesoro opened a West End outpost at Wild Heaven brewery, 1036 White St SW, on March 25.",
+        "El Tesoro is rated 3.6 from 61 reviews on Yelp, with one reviewer calling the food 'very mid'.",
+        "Cielito Lindo is listed about 0.4 mi away with only 10 Yelp reviews.",
+        "Tacos Acapulco is listed among tacos near West End.",
+        "Taqueria Don Sige (316 reviews) is 5.0 mi away, so it is outside the local trade area."
+      ],
+      "sources": [
+        {
+          "title": "The Best 10 Tacos near West End, Atlanta, GA 30310 - Yelp",
+          "url": "https://www.yelp.com/search?cflt=tacos&find_loc=West+End%2C+Atlanta%2C+GA+30310",
+          "quote": "1. El Tesoro - West End \u00b7 2. Cielito Lindo \u00b7 3. Tacos Acapulco Authentic Mexican Food"
+        },
+        {
+          "title": "THE BEST 10 MEXICAN RESTAURANTS NEAR WEST END - Yelp",
+          "url": "https://www.yelp.com/search?cflt=mexican&find_loc=West+End%2C+Atlanta%2C+GA+30310",
+          "quote": "1. El Tesoro - West End 3.6 (61 reviews)"
+        },
+        {
+          "title": "Street Tacos West End, Atlanta, GA 30310 - Yelp",
+          "url": "https://www.yelp.com/search?find_desc=Street+Tacos&find_loc=West+End%2C+Atlanta%2C+GA+30310",
+          "quote": "2. Cielito Lindo \u00b7 (10 reviews). 0.4 mi"
+        },
+        {
+          "title": "El Tesoro - West End - Review - The Infatuation",
+          "url": "https://theinfatuation.com/atlanta/reviews/el-tesoro-west-end",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "key": "demand",
+      "label": "Demand",
+      "signal": "ok",
+      "finding": "New openings and a taco-focused outpost show interest in West End dining, but the search results offer no direct measure of local taco demand.",
+      "details": [
+        "El Tesoro reopened in West End on March 25, a sign operators see a market for tacos here.",
+        "Eats is reopening inside Wild Heaven's West End brewery, with service beginning in March.",
+        "A nearly 50-year-old Taco Bell at The Mall at West End, 545 Lee St, closed in April 2026.",
+        "An Instagram post from a new operator mentions moving into the old Best End Brewery space at 1036 White Street.",
+        "Evidence shows restaurant investment in the area, not measured taco demand."
+      ],
+      "sources": [
+        {
+          "title": "Metro Atlanta restaurant openings and closings for March 2026 - AJC",
+          "url": "https://www.ajc.com/food-and-dining/2026/04/atlanta-adds-14-new-restaurants-in-march-with-nearly-as-many-closures",
+          "quote": "El Tesoro reopened in a new location in Atlanta's West End neighborhood on March 25"
+        },
+        {
+          "title": "Eats restaurant to reopen in West End - FOX 5 Atlanta",
+          "url": "https://www.fox5atlanta.com/news/eats-restaurant-reopen-west-end",
+          "quote": "Eats is returning as a partner inside Wild Heaven Beer's West End brewery."
+        },
+        {
+          "title": "The Bell Tolls For Nearly 50-Year-Old Atlanta Taco Spot - Tomorrow's News Today",
+          "url": "https://www.tonetoatl.com/2026/04/Taco-Bell-Closes-West-End-Atlanta-Restaurant.html",
+          "quote": "A longstanding Taco Bell franchise in southwest Atlanta has closed after nearly fifty years in business."
+        }
+      ]
+    },
+    {
+      "key": "footfall",
+      "label": "Footfall and demand drivers",
+      "signal": "good",
+      "finding": "The Lee + White district and Beltline trail draw steady foot traffic, and new housing is rising nearby.",
+      "details": [
+        "Lee + White's food and drink tenants, including Wild Heaven Brewery, create consistent foot traffic according to a local real estate blog.",
+        "Dill Dinkers opened a 36,000-square-foot pickleball facility at 1200 White St, adding another reason to visit.",
+        "The Westside Trail runs through Gordon-White Park near White St and Hopkins St.",
+        "About 3,116 rentals are listed around West End, and the average apartment rent is $1,002.",
+        "Another 16 townhomes are proposed at 1247 Ralph David Abernathy Blvd, near the trail and Lee + White.",
+        "A $450 million One West End mixed-use project is planned at the former Mall West End, including 125,000 square feet of retail."
+      ],
+      "sources": [
+        {
+          "title": "Up-and-Coming Atlanta Neighborhoods Worth Buying In (2026)",
+          "url": "https://kristenjohnsonrealestate.com/kjre-blog/atlanta-intown-neighborhoods-with-the-best-roi-for-first-time-buyers-2026",
+          "quote": "Monday Night Garage, Wild Heaven Brewery, Boxcar, and other food and beverage tenants have created consistent foot traffic"
+        },
+        {
+          "title": "West End | Urbanize Atlanta",
+          "url": "https://atlanta.urbanize.city/neighborhood/west-end?page=1",
+          "quote": "Dill Dinkers pickleball opens 36,000-square-foot space at former industrial building 1200 White St."
+        },
+        {
+          "title": "Does Your Building Design Respond to the New Mixed-Use Reality?",
+          "url": "https://www.commercialsearch.com/news/building-design-and-the-new-mixed-use-reality",
+          "quote": "$450 million investment across a 12-acre site. Plans include 125,000 square feet of retail"
+        },
+        {
+          "title": "Development proposal for West End corner comes into sharper focus",
+          "url": "https://atlanta.urbanize.city/post/west-end-development-vacant-corner-proposal-new-images",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "key": "parking",
+      "label": "Parking",
+      "signal": "ok",
+      "finding": "MARTA's West End station has daily parking, but the results give no street or private garage pricing for the area.",
+      "details": [
+        "The station lot is listed with 547 spaces on Wikipedia and 537 spaces on MARTA's own page.",
+        "Parkopedia lists West End street parking, meters and private garages, but the snippet shows no usable rates.",
+        "Lee + White owner Ackerman & Co. has filed plans for a parking garage on the Westside Trail near 1200 White St."
+      ],
+      "sources": [
+        {
+          "title": "MARTA West End",
+          "url": "https://itsmarta.com/west-end.aspx",
+          "quote": "There is a surface parking lot with 537 spaces."
+        },
+        {
+          "title": "West End Atlanta parking - Parkopedia",
+          "url": "https://en.parkopedia.com/parking/neighborhood/West-End-Atlanta-GA",
+          "quote": null
+        },
+        {
+          "title": "West End district owner flirts with building homes, more on parking lots",
+          "url": "https://atlanta.urbanize.city/post/lee-white-west-end-district-building-homes-parking-lot-idea",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "key": "risks",
+      "label": "Risks",
+      "signal": "ok",
+      "finding": "Nearby redevelopment will bring construction and change, and a Lee + White parking policy shift may matter.",
+      "details": [
+        "Mall West End is being demolished for redevelopment, so expect construction nearby for some time.",
+        "Lee + White's owner has filed plans for two new buildings and a parking garage on current lots.",
+        "Paid parking is also planned at the Beltline-connected Lee + White hub, per Urbanize Atlanta in July 2025.",
+        "I-285 on the westside has weekend closures under a $206 million rebuild, which could affect some drivers."
+      ],
+      "sources": [
+        {
+          "title": "End of an era: Mall West End is being demolished for new development",
+          "url": "https://www.wsbtv.com/news/local/atlanta/end-an-era-mall-west-end-is-being-demolished-new-development/63AYMYM5PJBFTDDMR7IYD5SYHI",
+          "quote": "Demolition started this week, and crews are taking stuff out of the old mall."
+        },
+        {
+          "title": "West End district owner flirts with building homes, more on parking lots",
+          "url": "https://atlanta.urbanize.city/post/lee-white-west-end-district-building-homes-parking-lot-idea",
+          "quote": "Lee + White owner Ackerman & Co. recently filed plans for potential residential and commercial development"
+        },
+        {
+          "title": "West End | Urbanize Atlanta",
+          "url": "https://atlanta.urbanize.city/neighborhood/west-end?page=1",
+          "quote": "Paid parking policy also to be implemented at Beltline-connected, adaptive-reuse hub soon"
+        },
+        {
+          "title": "I-285 closures: Reconstruction forces more major weekend detours",
+          "url": "https://www.fox5atlanta.com/news/i-285-closures-reconstruction-forces-more-major-weekend-detours",
+          "quote": null
+        }
+      ]
+    }
+  ],
+  "competitors": [
+    {
+      "name": "El Tesoro - West End",
+      "address": "1036 White St SW, Ste F, Atlanta, GA 30310",
+      "rating": 3.6,
+      "review_count": 61,
+      "praised": [
+        "Delicious tacos",
+        "Menu has a lot of options",
+        "Nice drinks",
+        "Classic takes on tacos, burros, and mulitas"
+      ],
+      "complaints": [
+        "Tacos and other food were 'very mid'",
+        "Original Edgewood location said to be better"
+      ],
+      "source_url": "https://www.yelp.com/search?cflt=mexican&find_loc=West+End%2C+Atlanta%2C+GA+30310"
+    },
+    {
+      "name": "Cielito Lindo",
+      "address": null,
+      "rating": null,
+      "review_count": 10,
+      "praised": [],
+      "complaints": [],
+      "source_url": "https://www.yelp.com/search?find_desc=Street+Tacos&find_loc=West+End%2C+Atlanta%2C+GA+30310"
+    },
+    {
+      "name": "Tacos Acapulco Authentic Mexican Food",
+      "address": null,
+      "rating": null,
+      "review_count": null,
+      "praised": [
+        "Taco combo with rice, beans and a drink offered at $18.00+",
+        "Tacos from $4.00+"
+      ],
+      "complaints": [],
+      "source_url": "https://tacosacapulcomexican.com/food/mexican-food"
+    }
+  ],
+  "nearest_station": {
+    "name": "West End",
+    "distance_mi": 0.09,
+    "walk_min": 2,
+    "lat": 33.73612,
+    "lon": -84.41364
+  },
+  "places": [
+    {
+      "name": "Your spot: 680 LEE ST SW, ATLANTA, GA, 30310",
+      "kind": "site",
+      "lat": 33.737318315006,
+      "lon": -84.414012221377,
+      "note": null
+    },
+    {
+      "name": "West End MARTA",
+      "kind": "transit",
+      "lat": 33.73612,
+      "lon": -84.41364,
+      "note": "2 min walk"
+    },
+    {
+      "name": "El Tesoro - West End",
+      "kind": "competitor",
+      "lat": 33.732159428815,
+      "lon": -84.420679458799,
+      "note": "3.6 stars"
+    },
+    {
+      "name": "West End MARTA Station",
+      "kind": "transit",
+      "lat": 33.737318315006,
+      "lon": -84.414012221377,
+      "note": null
+    },
+    {
+      "name": "Lee + White district",
+      "kind": "attraction",
+      "lat": 33.732158692946,
+      "lon": -84.420213927995,
+      "note": null
+    },
+    {
+      "name": "Dill Dinkers pickleball",
+      "kind": "attraction",
+      "lat": 33.734611313117,
+      "lon": -84.425556232805,
+      "note": null
+    },
+    {
+      "name": "Proposed townhomes",
+      "kind": "housing",
+      "lat": 33.738848014178,
+      "lon": -84.429128880038,
+      "note": null
+    },
+    {
+      "name": "Former Mall West End (One West End)",
+      "kind": "risk",
+      "lat": 33.738230002645,
+      "lon": -84.414077961798,
+      "note": null
+    }
+  ],
+  "sources": [
+    {
+      "title": "West End station (MARTA)",
+      "url": "https://en.wikipedia.org/wiki/West_End_station_(MARTA)",
+      "quote": "Connections: MARTA Bus: 1, 40, 58, 68, 71, 81, 94, 95, 155, 832"
+    },
+    {
+      "title": "MARTA West End",
+      "url": "https://itsmarta.com/west-end.aspx",
+      "quote": "This station has local MARTA bus service as well as the Atlanta University Center Shuttle"
+    },
+    {
+      "title": "The Best 10 Tacos near West End, Atlanta, GA 30310 - Yelp",
+      "url": "https://www.yelp.com/search?cflt=tacos&find_loc=West+End%2C+Atlanta%2C+GA+30310",
+      "quote": "1. El Tesoro - West End \u00b7 2. Cielito Lindo \u00b7 3. Tacos Acapulco Authentic Mexican Food"
+    },
+    {
+      "title": "THE BEST 10 MEXICAN RESTAURANTS NEAR WEST END - Yelp",
+      "url": "https://www.yelp.com/search?cflt=mexican&find_loc=West+End%2C+Atlanta%2C+GA+30310",
+      "quote": "1. El Tesoro - West End 3.6 (61 reviews)"
+    },
+    {
+      "title": "Street Tacos West End, Atlanta, GA 30310 - Yelp",
+      "url": "https://www.yelp.com/search?find_desc=Street+Tacos&find_loc=West+End%2C+Atlanta%2C+GA+30310",
+      "quote": "2. Cielito Lindo \u00b7 (10 reviews). 0.4 mi"
+    },
+    {
+      "title": "El Tesoro - West End - Review - The Infatuation",
+      "url": "https://theinfatuation.com/atlanta/reviews/el-tesoro-west-end",
+      "quote": null
+    },
+    {
+      "title": "Metro Atlanta restaurant openings and closings for March 2026 - AJC",
+      "url": "https://www.ajc.com/food-and-dining/2026/04/atlanta-adds-14-new-restaurants-in-march-with-nearly-as-many-closures",
+      "quote": "El Tesoro reopened in a new location in Atlanta's West End neighborhood on March 25"
+    },
+    {
+      "title": "Eats restaurant to reopen in West End - FOX 5 Atlanta",
+      "url": "https://www.fox5atlanta.com/news/eats-restaurant-reopen-west-end",
+      "quote": "Eats is returning as a partner inside Wild Heaven Beer's West End brewery."
+    },
+    {
+      "title": "The Bell Tolls For Nearly 50-Year-Old Atlanta Taco Spot - Tomorrow's News Today",
+      "url": "https://www.tonetoatl.com/2026/04/Taco-Bell-Closes-West-End-Atlanta-Restaurant.html",
+      "quote": "A longstanding Taco Bell franchise in southwest Atlanta has closed after nearly fifty years in business."
+    },
+    {
+      "title": "Up-and-Coming Atlanta Neighborhoods Worth Buying In (2026)",
+      "url": "https://kristenjohnsonrealestate.com/kjre-blog/atlanta-intown-neighborhoods-with-the-best-roi-for-first-time-buyers-2026",
+      "quote": "Monday Night Garage, Wild Heaven Brewery, Boxcar, and other food and beverage tenants have created consistent foot traffic"
+    },
+    {
+      "title": "West End | Urbanize Atlanta",
+      "url": "https://atlanta.urbanize.city/neighborhood/west-end?page=1",
+      "quote": "Dill Dinkers pickleball opens 36,000-square-foot space at former industrial building 1200 White St."
+    },
+    {
+      "title": "Does Your Building Design Respond to the New Mixed-Use Reality?",
+      "url": "https://www.commercialsearch.com/news/building-design-and-the-new-mixed-use-reality",
+      "quote": "$450 million investment across a 12-acre site. Plans include 125,000 square feet of retail"
+    },
+    {
+      "title": "Development proposal for West End corner comes into sharper focus",
+      "url": "https://atlanta.urbanize.city/post/west-end-development-vacant-corner-proposal-new-images",
+      "quote": null
+    },
+    {
+      "title": "West End Atlanta parking - Parkopedia",
+      "url": "https://en.parkopedia.com/parking/neighborhood/West-End-Atlanta-GA",
+      "quote": null
+    },
+    {
+      "title": "West End district owner flirts with building homes, more on parking lots",
+      "url": "https://atlanta.urbanize.city/post/lee-white-west-end-district-building-homes-parking-lot-idea",
+      "quote": null
+    },
+    {
+      "title": "End of an era: Mall West End is being demolished for new development",
+      "url": "https://www.wsbtv.com/news/local/atlanta/end-an-era-mall-west-end-is-being-demolished-new-development/63AYMYM5PJBFTDDMR7IYD5SYHI",
+      "quote": "Demolition started this week, and crews are taking stuff out of the old mall."
+    },
+    {
+      "title": "I-285 closures: Reconstruction forces more major weekend detours",
+      "url": "https://www.fox5atlanta.com/news/i-285-closures-reconstruction-forces-more-major-weekend-detours",
+      "quote": null
+    },
+    {
+      "title": "Tacos Acapulco Authentic Mexican Food",
+      "url": "https://tacosacapulcomexican.com/food/mexican-food",
+      "quote": null
+    }
+  ],
+  "generated_at": "2026-12-12T14:51:35"
+}

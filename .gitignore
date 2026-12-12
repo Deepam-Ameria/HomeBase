@@ -16,3 +16,4 @@ docs/mockups/*.html
 # Local run output
 data/latest_briefing.json
 data/watch/
+data/latest_vendor_report.json
