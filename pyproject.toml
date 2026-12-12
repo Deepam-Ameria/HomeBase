@@ -10,6 +10,9 @@ dependencies = [
     "pydantic>=2.6",
     "requests>=2.31",
     "shapely>=2.0",
+    "streamlit>=1.68.0",
+    "folium>=1.0.0",
+    "streamlit-folium>=0.28.1",
 ]
 
 [dependency-groups]
