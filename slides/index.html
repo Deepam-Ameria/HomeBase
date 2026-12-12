@@ -3,26 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Site Scout ATL</title>
+<title>Plot &amp; Plate</title>
 <style>
   :root {
-    --peach: #F97316; --peach-soft: #FFF1E6; --ink: #0F172A; --muted: #64748B; --line: #E2E8F0;
+    --accent: #4f5bd5; --accent2: #0fa3a3; --soft: #EEF0FF; --soft2: #E6F7F6;
+    --ink: #0F172A; --muted: #64748B; --line: #E2E8F0;
     --green: #16A34A; --amber: #CA8A04; --red: #DC2626; --bg: #FFFFFF; --panel: #F8FAFC;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
-    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
+  html, body { margin: 0; height: 100%; color: var(--ink);
+    background: radial-gradient(1200px 700px at 90% -10%, #eef0ff 0%, transparent 60%),
+                radial-gradient(900px 600px at -10% 110%, #e6f7f6 0%, transparent 60%), var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI",
+                 Inter, system-ui, sans-serif; }
   .slide { position: absolute; inset: 0; padding: 6vh 7vw 9vh; display: none; flex-direction: column; }
   .slide.active { display: flex; }
-  h1 { font-size: 5.2vw; margin: 0 0 1.5vh; letter-spacing: -0.02em; }
-  h2 { font-size: 3vw; margin: 0 0 4vh; letter-spacing: -0.01em; }
-  h2 .tag { font-size: 1.1vw; font-weight: 600; color: var(--peach); display: block; letter-spacing: .12em;
+  h1 { font-size: 5.4vw; margin: 0 0 1.5vh; letter-spacing: -0.03em; font-weight: 700; }
+  h2 { font-size: 3vw; margin: 0 0 4vh; letter-spacing: -0.02em; font-weight: 700; }
+  h2 .tag { font-size: 1.05vw; font-weight: 600; color: var(--accent); display: block; letter-spacing: .14em;
     text-transform: uppercase; margin-bottom: 1vh; }
   p, li { font-size: 1.6vw; line-height: 1.5; }
   .muted { color: var(--muted); }
-  .accent { color: var(--peach); }
+  .accent { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text;
+    background-clip: text; color: transparent; }
   footer { position: absolute; left: 7vw; right: 7vw; bottom: 3vh; display: flex; justify-content: space-between;
-    font-size: .95vw; color: var(--muted); border-top: 1px solid var(--line); padding-top: 1.2vh; }
+    align-items: center; font-size: .95vw; color: var(--muted); border-top: 1px solid var(--line); padding-top: 1.2vh; }
+  footer svg { width: 1.3vw; height: 1.3vw; vertical-align: -.3vw; margin-right: .4vw; }
+
+  .glass { background: rgba(255,255,255,.65); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(15,23,42,.08); box-shadow: 0 10px 30px rgba(15,23,42,.06); }
 
   /* reveal-on-step animation */
   .step { opacity: 0; transform: translateY(12px); transition: opacity .45s ease, transform .45s ease; }
@@ -30,183 +39,246 @@
 
   /* title slide */
   .hero { margin: auto 0; }
-  .pin { font-size: 6vw; }
-  .hero .q { font-size: 2.4vw; margin: 2vh 0; }
-  .pill { display: inline-block; padding: .5vh 1.2vw; border-radius: 999px; background: var(--peach-soft);
-    color: var(--peach); font-weight: 600; font-size: 1.2vw; margin-right: .6vw; }
+  .logo { width: 7vw; height: 7vw; margin-bottom: 2vh; }
+  .hero .q { font-size: 2.3vw; margin: 2vh 0 3vh; }
+  .pill { display: inline-block; padding: .6vh 1.2vw; border-radius: 999px; background: var(--soft);
+    color: var(--accent); font-weight: 600; font-size: 1.15vw; margin-right: .6vw; }
+  .pill.t { background: var(--soft2); color: var(--accent2); }
 
   /* problem */
-  .sources { display: flex; gap: 1.5vw; flex-wrap: wrap; margin: 2vh 0 4vh; }
-  .src { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; padding: 1.8vh 1.6vw;
-    font-size: 1.5vw; font-weight: 600; }
-  .big-q { font-size: 2.4vw; font-weight: 700; }
+  .sources { display: flex; gap: 1.2vw; flex-wrap: wrap; margin: 2vh 0 4vh; }
+  .src { border-radius: 14px; padding: 1.8vh 1.6vw; font-size: 1.4vw; font-weight: 600; }
+  .big-q { font-size: 2.3vw; font-weight: 700; }
 
   /* pipeline */
-  .pipe { display: flex; align-items: stretch; gap: 1vw; margin-top: 2vh; }
-  .node { flex: 1; border: 2px solid var(--line); border-radius: 14px; padding: 2.2vh 1vw; text-align: center;
-    background: var(--panel); transition: all .4s ease; }
-  .node .ic { font-size: 2.6vw; }
-  .node b { display: block; font-size: 1.35vw; margin: .8vh 0 .4vh; }
-  .node span { font-size: 1.05vw; color: var(--muted); }
-  .node.tavily { border-color: var(--peach); background: var(--peach-soft); }
-  .node.tavily b { color: var(--peach); }
-  .arrow { align-self: center; font-size: 2vw; color: var(--muted); }
-  .legend { margin-top: 4vh; font-size: 1.3vw; color: var(--muted); }
+  .pipe { display: flex; align-items: stretch; gap: .8vw; margin-top: 1vh; }
+  .node { flex: 1; border-radius: 16px; padding: 2.4vh 1vw; text-align: center; }
+  .node .n { width: 2.4vw; height: 2.4vw; line-height: 2.4vw; border-radius: 50%; margin: 0 auto;
+    font-weight: 700; font-size: 1.1vw; background: var(--line); color: var(--ink); }
+  .node b { display: block; font-size: 1.3vw; margin: 1vh 0 .5vh; }
+  .node span { font-size: 1vw; color: var(--muted); line-height: 1.4; display: block; }
+  .node.tavily { border: 2px solid var(--accent2); background: var(--soft2); }
+  .node.tavily .n { background: var(--accent2); color: #fff; }
+  .node.tavily b { color: var(--accent2); }
+  .node.claude { border: 2px solid var(--accent); background: var(--soft); }
+  .node.claude .n { background: var(--accent); color: #fff; }
+  .node.claude b { color: var(--accent); }
+  .arrow { align-self: center; font-size: 1.6vw; color: var(--muted); }
+  .legend { margin-top: 4vh; font-size: 1.25vw; color: var(--muted); }
   .legend .sw { display: inline-block; width: 1vw; height: 1vw; border-radius: 3px; vertical-align: middle;
-    background: var(--peach-soft); border: 2px solid var(--peach); margin-right: .4vw; }
+    margin: 0 .4vw 0 1.4vw; }
+  .legend .sw.t { background: var(--soft2); border: 2px solid var(--accent2); margin-left: 0; }
+  .legend .sw.c { background: var(--soft); border: 2px solid var(--accent); }
 
   /* tavily table */
-  table { border-collapse: collapse; width: 100%; font-size: 1.2vw; }
-  th { text-align: left; color: var(--muted); font-weight: 600; padding: 1vh .8vw; border-bottom: 2px solid var(--line); }
-  td { padding: 1vh .8vw; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table { border-collapse: collapse; width: 100%; font-size: 1.1vw; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: .9vh .8vw; border-bottom: 2px solid var(--line); }
+  td { padding: .9vh .8vw; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:first-child { font-weight: 600; }
   td.feat { white-space: nowrap; }
-  .chip { display: inline-block; padding: .3vh .7vw; border-radius: 6px; font-weight: 700; font-size: 1.05vw;
-    background: var(--peach-soft); color: var(--peach); margin: 0 .3vw .3vh 0; }
-  .chip.pattern { background: #EEF2FF; color: #4F46E5; }
-  code { font-family: "Cascadia Code", Consolas, monospace; font-size: .95vw; color: var(--muted); }
-  .totals { margin-top: 2.5vh; font-size: 1.35vw; }
-  .totals b { color: var(--peach); }
+  .chip { display: inline-block; padding: .3vh .7vw; border-radius: 6px; font-weight: 700; font-size: 1vw;
+    background: var(--soft2); color: var(--accent2); margin: 0 .3vw .3vh 0; }
+  .chip.pattern { background: var(--soft); color: var(--accent); }
+  .totals { margin-top: 2.2vh; font-size: 1.3vw; }
+  .totals b { color: var(--accent2); }
+
+  /* product */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4vw; }
+  .feature { border-radius: 16px; padding: 2.4vh 1.4vw; }
+  .feature b { display: block; font-size: 1.4vw; margin-bottom: .8vh; }
+  .feature span { font-size: 1.1vw; color: var(--muted); line-height: 1.45; display: block; }
+  .dot { display: inline-block; width: .8vw; height: .8vw; border-radius: 50%; margin-right: .5vw; vertical-align: .1vw; }
 
   /* trust */
   .tiles { display: flex; gap: 2vw; margin-bottom: 4vh; }
-  .tile { flex: 1; border-radius: 16px; padding: 3vh 1.6vw; background: var(--panel); border: 1px solid var(--line); }
-  .tile .n { font-size: 4vw; font-weight: 800; color: var(--peach); line-height: 1; }
-  .tile .l { font-size: 1.3vw; color: var(--muted); margin-top: 1vh; }
+  .tile { flex: 1; border-radius: 16px; padding: 3vh 1.6vw; }
+  .tile .n { font-size: 3.6vw; font-weight: 800; line-height: 1; }
+  .tile .l { font-size: 1.25vw; color: var(--muted); margin-top: 1vh; }
   ul { margin: 0; padding-left: 1.4em; }
   li { margin-bottom: 1.2vh; }
 
   /* demo */
   .split { display: flex; gap: 3vw; flex: 1; align-items: center; }
-  .card { flex: 1.2; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 10px 30px #0f172a14; }
-  .card .banner { background: var(--green); color: white; padding: 2.4vh 1.8vw; }
-  .card .banner small { opacity: .85; font-size: 1vw; }
-  .card .banner div { font-size: 1.9vw; font-weight: 700; margin-top: .6vh; }
-  .card .body { padding: 2vh 1.8vw; font-size: 1.25vw; }
+  .card { flex: 1.2; border-radius: 18px; overflow: hidden; }
+  .card .banner { background: linear-gradient(135deg, #15803d, #16a34a); color: white; padding: 2.4vh 1.8vw; }
+  .card .banner small { opacity: .85; font-size: 1vw; letter-spacing: .04em; }
+  .card .banner div { font-size: 1.8vw; font-weight: 700; margin-top: .6vh; }
+  .card .body { padding: 2vh 1.8vw; font-size: 1.2vw; }
   .card .body .row { margin-bottom: 1.2vh; }
+  .kpis { display: flex; gap: .8vw; margin-bottom: 1.6vh; }
+  .kpi { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 1vh .8vw; background: #fff; }
+  .kpi small { display: block; color: var(--muted); font-size: .85vw; }
+  .kpi b { font-size: 1.3vw; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5vw; margin-bottom: 1.4vh; }
+  .fchip { border: 1px solid var(--line); border-radius: 999px; padding: .5vh .9vw; font-size: 1vw; background: #fff; }
   .quote { border-left: 3px solid var(--amber); padding-left: .8vw; font-style: italic; color: #374151; }
   .cta { flex: 1; text-align: center; }
-  .btn { display: inline-block; background: var(--peach); color: white; text-decoration: none; font-weight: 700;
-    font-size: 2vw; padding: 2.2vh 3vw; border-radius: 14px; box-shadow: 0 8px 20px #f9731655; }
-  .btn:hover { filter: brightness(1.05); }
-  .ex { margin-top: 3vh; font-size: 1.25vw; color: var(--muted); }
+  .btn { display: inline-block; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white;
+    text-decoration: none; font-weight: 700; font-size: 2vw; padding: 2.2vh 3vw; border-radius: 14px;
+    box-shadow: 0 10px 24px #4f5bd555; }
+  .btn:hover { filter: brightness(1.06); }
+  .ex { margin-top: 3vh; font-size: 1.2vw; color: var(--muted); line-height: 1.7; }
+  .ex b { color: var(--ink); }
 
   .nav { position: fixed; right: 2vw; bottom: 2.6vh; font-size: .95vw; color: var(--muted); }
-  .progress { position: fixed; left: 0; top: 0; height: 4px; background: var(--peach); transition: width .3s ease; }
+  .progress { position: fixed; left: 0; top: 0; height: 4px; transition: width .3s ease;
+    background: linear-gradient(90deg, var(--accent), var(--accent2)); }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="pp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f5bd5"/><stop offset="1" stop-color="#0fa3a3"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="none" stroke="url(#pp)" stroke-width="2.5"/>
+      <circle cx="16" cy="16" r="8.5" fill="none" stroke="url(#pp)" stroke-width="1.5" opacity=".6"/>
+      <path d="M16 9.5c-2.6 0-4.5 1.9-4.5 4.4 0 3.2 4.5 8.1 4.5 8.1s4.5-4.9 4.5-8.1c0-2.5-1.9-4.4-4.5-4.4z" fill="url(#pp)"/>
+      <circle cx="16" cy="13.9" r="1.6" fill="#fff"/>
+    </symbol>
+  </defs>
+</svg>
 <div class="progress" id="progress"></div>
 
 <!-- 1. Title -->
 <section class="slide">
   <div class="hero">
-    <div class="pin">📍</div>
-    <h1>Site Scout <span class="accent">ATL</span></h1>
-    <div class="q">“Should I open my taco shop <i>here</i>?”<br><span class="muted">A cited answer in about a minute.</span></div>
-    <div><span class="pill">Claude</span><span class="pill">Tavily</span><span class="pill">Main Street track</span></div>
+    <svg class="logo"><use href="#logo"/></svg>
+    <h1>Plot <span class="accent">&amp;</span> Plate</h1>
+    <div class="q">Should your restaurant open <i>right here</i>?<br>
+      <span class="muted">A cited, map-first answer for any spot in metro Atlanta, in about a minute.</span></div>
+    <div><span class="pill">Claude</span><span class="pill t">Tavily</span><span class="pill">Main Street track</span></div>
   </div>
 </section>
 
 <!-- 2. Problem -->
 <section class="slide">
   <h2><span class="tag">The problem</span>Picking a location is still a gut call</h2>
-  <p class="step">An Atlanta owner opening a taco shop has to piece together:</p>
+  <p class="step">A restaurant, cafe, food truck or bakery owner has to piece together:</p>
   <div class="sources step">
-    <div class="src">⭐ Yelp &amp; Google reviews</div>
-    <div class="src">📰 Local news</div>
-    <div class="src">🚇 MARTA maps</div>
-    <div class="src">🏗 City plans &amp; rezonings</div>
-    <div class="src">🅿️ Parking</div>
+    <div class="src glass">Competitor reviews</div>
+    <div class="src glass">Local news &amp; openings</div>
+    <div class="src glass">Transit &amp; bus stops</div>
+    <div class="src glass">Rezonings &amp; road work</div>
+    <div class="src glass">Parking</div>
+    <div class="src glass">Foot traffic</div>
   </div>
-  <p class="big-q step">Nobody connects them, so owners guess. <span class="accent">Site Scout connects them for the spot you're considering.</span></p>
+  <p class="big-q step">Nobody connects them, so owners guess.<br>
+    <span class="accent">Plot &amp; Plate connects them for the exact spot you're considering.</span></p>
 </section>
 
 <!-- 3. How it works -->
 <section class="slide">
-  <h2><span class="tag">How it works</span>One question → a cited verdict</h2>
+  <h2><span class="tag">How it works</span>One plain-English question, one cited verdict</h2>
   <div class="pipe">
-    <div class="node step"><div class="ic">💬</div><b>Your idea</b><span>“taco place near 1100 RDA Blvd”</span></div>
+    <div class="node glass step"><div class="n">1</div><b>Your idea</b><span>“An Indian restaurant in Suwanee”</span></div>
     <div class="arrow step">→</div>
-    <div class="node step"><div class="ic">📍</div><b>Locate</b><span>Census · City GIS · MARTA feed</span></div>
+    <div class="node claude step"><div class="n">2</div><b>Understand</b><span>Claude pulls out the concept and the place</span></div>
     <div class="arrow step">→</div>
-    <div class="node tavily step"><div class="ic">🔎</div><b>Tavily search</b><span>20–25 searches, in parallel</span></div>
+    <div class="node glass step"><div class="n">3</div><b>Locate</b><span>Census → Esri → OpenStreetMap geocoding · transit stops from OpenStreetMap</span></div>
     <div class="arrow step">→</div>
-    <div class="node tavily step"><div class="ic">📄</div><b>Tavily extract</b><span>reads review pages</span></div>
+    <div class="node tavily step"><div class="n">4</div><b>Tavily</b><span>search · extract · monitor, run in parallel</span></div>
     <div class="arrow step">→</div>
-    <div class="node step"><div class="ic">🧠</div><b>Claude</b><span>5–6 calls · cites every claim</span></div>
+    <div class="node claude step"><div class="n">5</div><b>Analyze</b><span>site factors, competitors, opportunities, parking</span></div>
     <div class="arrow step">→</div>
-    <div class="node step"><div class="ic">🟢</div><b>Verdict</b><span>opportunities · map</span></div>
+    <div class="node glass step"><div class="n">6</div><b>Verdict + map</b><span>every competitor pinned, every claim cited</span></div>
   </div>
-  <div class="legend step"><span class="sw"></span>Tavily steps · ~1 min live, instant when saved</div>
+  <div class="legend step"><span class="sw t"></span>Tavily (live web)<span class="sw c"></span>Claude (reasoning) · about 1 minute live</div>
 </section>
 
 <!-- 4. Where we use Tavily -->
 <section class="slide">
   <h2><span class="tag">Where we use Tavily</span>Every step that needs the live web</h2>
   <table>
-    <thead><tr><th>Step on screen</th><th>Tavily</th><th>What it does</th></tr></thead>
+    <thead><tr><th>On screen</th><th>Tavily</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr class="step"><td>Searching competitors, reviews, foot traffic, parking…</td>
+      <tr class="step"><td>Site factors &amp; competitors</td>
         <td class="feat"><span class="chip">search</span><span class="chip pattern">list pattern</span></td>
         <td>9 searches at once: competitors ×2 (one limited to review sites), demand ×2, foot traffic ×2, parking,
-            transit, risks. Past-year filter; risks limited to local news. Results merged, duplicates removed.</td></tr>
-      <tr class="step"><td>Finding readable reviews for each competitor…</td>
-        <td class="feat"><span class="chip">search</span></td>
-        <td>One search per competitor for review pages Tavily can read. Skips Yelp, Google, Facebook and delivery apps.</td></tr>
-      <tr class="step"><td>Reading review pages…</td>
-        <td class="feat"><span class="chip">extract</span><span class="chip pattern">entity pattern</span></td>
-        <td>One extract reads up to 20 pages, focused on “what people love, complaints, rating”. Claude builds a record
-            per competitor: rating, complaints, verbatim quotes.</td></tr>
-      <tr class="step"><td>Comparing menu prices…</td>
-        <td class="feat"><span class="chip">search</span></td>
-        <td>One search per competitor for menu prices on restaurant sites, menu sites and delivery apps. Claude builds a
-            price table of common items (e.g. single taco, quesadilla) with a suggested price point.</td></tr>
+            transit, risks. Past-year filter; risks limited to Atlanta news. Merged and deduplicated.</td></tr>
+      <tr class="step"><td>Competitor reviews</td>
+        <td class="feat"><span class="chip">search</span><span class="chip">extract</span><span class="chip pattern">entity pattern</span></td>
+        <td>One search per competitor finds review pages we can read, then one extract reads up to 20 of them.
+            Claude builds each competitor's card: rating, likes, complaints, word-for-word quotes.</td></tr>
       <tr class="step"><td>What changed nearby</td>
         <td class="feat"><span class="chip">monitor</span></td>
-        <td>Live checks for openings and closings from the past 30 days, kept only if they match your neighborhood
-            <i>and</i> your kind of business. Tagged 🟢 opening / 🔴 closing.</td></tr>
+        <td>4 fresh, uncached searches for openings and closings from the past 30 days. Kept only if they match
+            your area <i>and</i> your kind of food, then tagged as opening or closing.</td></tr>
+      <tr class="step"><td>Parking</td>
+        <td class="feat"><span class="chip">search</span></td>
+        <td>3 searches: garages and lots on parking sites, free street parking, and monthly spots a business can
+            rent or validate. Claude sorts them by type; each one is pinned on the map.</td></tr>
     </tbody>
   </table>
-  <div class="totals step">Per report: <b>search · extract · monitor</b>, 20–25 Tavily searches + 1 extract, plus 5–6 Claude calls</div>
+  <div class="totals step">Per report: <b>search · extract · monitor</b>, about 20–25 Tavily searches + 1 extract, plus about 7 Claude calls</div>
 </section>
 
-<!-- 5. Trust -->
+<!-- 5. What you get -->
+<section class="slide">
+  <h2><span class="tag">What you get</span>One page an owner can actually use</h2>
+  <div class="grid">
+    <div class="feature glass step"><b><span class="dot" style="background:var(--green)"></span>Verdict</b>
+      <span>Promising, mixed or risky, with the reason in one line, plus key numbers: closest transit, bus stops, competitors, sources.</span></div>
+    <div class="feature glass step"><b><span class="dot" style="background:var(--accent)"></span>Interactive map</b>
+      <span>Your spot, every listed competitor, transit stops and parking, as layers you can switch on and off. Light and dark.</span></div>
+    <div class="feature glass step"><b><span class="dot" style="background:var(--accent2)"></span>Getting here</b>
+      <span>Walk and drive estimates from the nearest rail, streetcar and bus stops.</span></div>
+    <div class="feature glass step"><b><span class="dot" style="background:var(--amber)"></span>Clickable chips</b>
+      <span>Site factors and competitors open into details: findings, quotes, sources and an “Open in Google Maps” link.</span></div>
+    <div class="feature glass step"><b><span class="dot" style="background:#7c3aed"></span>Parking</b>
+      <span>Street, garage, free, and monthly or validation spots, each pinned on the map.</span></div>
+    <div class="feature glass step"><b><span class="dot" style="background:var(--red)"></span>What changed nearby</b>
+      <span>Openings and closings from the last 30 days, plus short opportunity tags and next steps.</span></div>
+  </div>
+</section>
+
+<!-- 6. Trust -->
 <section class="slide">
   <h2><span class="tag">Why trust it</span>Cited, checked, honest about limits</h2>
   <div class="tiles">
-    <div class="tile step"><div class="n">18–23</div><div class="l">sources per report, each linked</div></div>
-    <div class="tile step"><div class="n">9 / 10</div><div class="l">customer quotes found word for word on the cited page</div></div>
-    <div class="tile step"><div class="n">38</div><div class="l">MARTA stations from the official feed; distance calculated, not guessed</div></div>
+    <div class="tile glass step"><div class="n accent">Every claim</div><div class="l">linked to the page it came from</div></div>
+    <div class="tile glass step"><div class="n accent">Every pin</div><div class="l">placed by address or business name and checked against distance; ones we can’t place say “not on map”</div></div>
+    <div class="tile glass step"><div class="n accent">Live</div><div class="l">searches run fresh on demand; “what changed” is never cached</div></div>
   </div>
   <ul>
     <li class="step">Claude only sees the Tavily results and must cite them. No invented names, ratings or numbers.</li>
-    <li class="step">Location and neighborhood come from official sources: US Census and City of Atlanta GIS.</li>
-    <li class="step">Honest limits: Yelp and Google review pages can't be read, so we use the review pages we <i>can</i> read and say so.</li>
+    <li class="step">Location from official and open sources: US Census, Esri and OpenStreetMap; transit stops from OpenStreetMap, with the MARTA feed as backup.</li>
+    <li class="step">Honest limits: Yelp, Google and Reddit block automated readers, so we use review pages that are publicly readable and say so.</li>
   </ul>
 </section>
 
-<!-- 6. Demo -->
+<!-- 7. Demo -->
 <section class="slide">
-  <h2><span class="tag">Live demo</span>Let's scout a spot</h2>
+  <h2><span class="tag">Live demo</span>Let's plot a spot</h2>
   <div class="split">
-    <div class="card step">
-      <div class="banner"><small>Taco restaurant · West End · NPU-T</small>
-        <div>🟢 Promising: strong transit and foot traffic, beatable taco competition</div></div>
+    <div class="card glass step">
+      <div class="banner"><small>TACO RESTAURANT · WEST END, ATLANTA</small>
+        <div>Promising: strong transit and foot traffic, beatable taco competition</div></div>
       <div class="body">
-        <div class="row">🚇 <b>West End MARTA</b>, 2 min walk · 🍴 3 competitors · 💬 6 customer quotes</div>
-        <div class="row">💡 <b>Opportunity:</b> late-night tacos with fast, friendly ordering</div>
+        <div class="kpis">
+          <div class="kpi"><small>Closest transit</small><b>2 min walk</b></div>
+          <div class="kpi"><small>Competitors</small><b>pinned</b></div>
+          <div class="kpi"><small>Sources</small><b>cited</b></div>
+        </div>
+        <div class="chips">
+          <span class="fchip"><span class="dot" style="background:var(--green)"></span>Transit · strong</span>
+          <span class="fchip"><span class="dot" style="background:var(--green)"></span>Foot traffic · good</span>
+          <span class="fchip"><span class="dot" style="background:var(--amber)"></span>Parking · mixed</span>
+        </div>
+        <div class="row"><b>Opportunity:</b> late-night tacos with fast, friendly ordering</div>
         <div class="row quote">“it was after 1:30 am when we ordered and it was still good… service is a kiosk”</div>
       </div>
     </div>
     <div class="cta step">
       <a class="btn" href="http://localhost:8502" target="_blank">Try it live →</a>
-      <div class="ex">1️⃣ Saved run: 🌮 Tacos in West End<br>2️⃣ Live: a spot we've never run (~1 min)</div>
+      <div class="ex"><b>1.</b> Instant replay: Tacos in West End<br>
+        <b>2.</b> Live: an Indian restaurant in Suwanee (~1 min)<br>
+        <b>3.</b> Your pick: any food idea, anywhere in metro Atlanta</div>
     </div>
   </div>
 </section>
 
-<footer><span>📍 Site Scout ATL · Claude × Tavily · Main Street track</span><span id="count"></span></footer>
-<div class="nav">← → or click to navigate</div>
+<footer><span><svg><use href="#logo"/></svg>Plot &amp; Plate · Claude × Tavily · Main Street track</span><span id="count"></span></footer>
+
 
 <script>
   const slides = [...document.querySelectorAll('.slide')];
@@ -215,7 +287,7 @@
   function render() {
     slides.forEach((el, i) => el.classList.toggle('active', i === s));
     steps(s).forEach((el, i) => el.classList.toggle('shown', i < k));
-    document.getElementById('count').textContent = `${s + 1} / ${slides.length}`;
+    document.getElementById('count').textContent = `← → to navigate  ·  ${s + 1} / ${slides.length}`;
     document.getElementById('progress').style.width = `${(s + 1) / slides.length * 100}%`;
     location.hash = s + 1;
   }
@@ -237,6 +309,7 @@
   document.addEventListener('click', e => { if (!e.target.closest('a')) next(); });
   const start = parseInt(location.hash.slice(1), 10);
   if (start >= 1 && start <= slides.length) s = start - 1;
+  if (new URLSearchParams(location.search).has('all')) k = 99;  // ?all shows every step (for previews)
   render();
 </script>
 </body>
