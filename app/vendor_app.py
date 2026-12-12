@@ -1,163 +1,313 @@
-"""Demo UI for the vendor pivot.
+"""Site Scout ATL: should I open my business here?
 
     uv run streamlit run app/vendor_app.py
 """
+import html
 import sys
 import time
 from pathlib import Path
 
 import folium
 import streamlit as st
+from folium.plugins import Fullscreen
 from streamlit_folium import st_folium
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from homebase.vendor import build_vendor_report  # noqa: E402
 
-st.set_page_config(page_title="Site Scout ATL", page_icon="📍", layout="wide")
+st.set_page_config(page_title="Site Scout ATL", layout="wide")
+e = html.escape
 
 EXAMPLES = {
-    "🌮 Tacos in West End": "I'm thinking of opening a taco place near 680 Lee St SW in West End. Is it a good spot?",
-    "☕ Coffee on Ponce": "I want to open a specialty coffee shop near 675 Ponce de Leon Ave NE. Is this a good location?",
-}
-SIGNAL = {"good": ("🟢", "Good"), "ok": ("🟡", "OK"), "concern": ("🔴", "Concern"), "unknown": ("⚪", "Unknown")}
-VERDICT = {"promising": ("🟢", "#16a34a"), "mixed": ("🟡", "#ca8a04"), "risky": ("🔴", "#dc2626")}
-PIN = {  # kind -> (folium color, icon)
-    "site": ("red", "star"), "competitor": ("orange", "cutlery"), "transit": ("blue", "road"),
-    "parking": ("darkblue", "car"), "housing": ("green", "home"), "attraction": ("purple", "flag"),
-    "risk": ("black", "warning-sign"), "other": ("gray", "info-sign"),
+    "Tacos in West End": "I'm thinking of opening a taco place near 680 Lee St SW in West End. Is it a good spot?",
+    "Coffee on Ponce": "I want to open a specialty coffee shop near 675 Ponce de Leon Ave NE. Is this a good location?",
 }
 
-st.markdown("""
+# ------------------------------------------------------------------ theme
+dark = bool(getattr(st.context, "theme", None) and st.context.theme.type == "dark")
+T = {
+    "accent": "#8b9dff" if dark else "#4f5bd5",
+    "accent2": "#3fd0c9" if dark else "#0fa3a3",
+    "glass": "rgba(22, 24, 34, .55)" if dark else "rgba(255, 255, 255, .62)",
+    "glass_strong": "rgba(28, 30, 42, .75)" if dark else "rgba(255, 255, 255, .82)",
+    "line": "rgba(255, 255, 255, .10)" if dark else "rgba(20, 24, 40, .09)",
+    "muted": "rgba(230, 232, 240, .62)" if dark else "rgba(30, 34, 50, .58)",
+    "bg": "#0b0d14" if dark else "#f4f5fb",
+    "blob1": "rgba(99, 102, 241, .28)" if dark else "rgba(99, 102, 241, .20)",
+    "blob2": "rgba(20, 184, 166, .22)" if dark else "rgba(20, 184, 166, .16)",
+    "blob3": "rgba(236, 72, 153, .14)" if dark else "rgba(244, 114, 182, .12)",
+    "shadow": "0 8px 32px rgba(0,0,0,.35)" if dark else "0 8px 32px rgba(40, 50, 90, .10)",
+}
+SIG = {"good": ("#22c55e", "Good"), "ok": ("#eab308", "OK"), "concern": ("#ef4444", "Concern"),
+       "unknown": ("#94a3b8", "Unknown")}
+VERDICT = {"promising": "#22c55e", "mixed": "#eab308", "risky": "#ef4444"}
+KIND = {  # map layer: (label, color, shown by default)
+    "competitor": ("Competitors", "#f97316", True), "transit": ("Transit", "#3b82f6", True),
+    "parking": ("Parking", "#8b5cf6", False), "housing": ("New housing", "#14b8a6", False),
+    "attraction": ("Attractions", "#ec4899", False), "risk": ("Risks", "#ef4444", True),
+    "other": ("Other", "#94a3b8", False),
+}
+BASEMAP = ("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_{s}_Gray_{p}/MapServer/tile/{{z}}/{{y}}/{{x}}")
+SHADE = "Dark" if dark else "Light"
+
+st.markdown(f"""
 <style>
-.verdict {padding: 1.1rem 1.4rem; border-radius: 12px; color: white; margin-bottom: .6rem}
-.verdict h2 {margin: 0 0 .3rem 0; color: white}
-.card {border: 1px solid #e5e7eb; border-radius: 10px; padding: .8rem 1rem; height: 100%; background: #fafafa}
-.card h4 {margin: 0 0 .3rem 0}
-.quote {border-left: 3px solid #f59e0b; padding-left: .6rem; color: #374151; font-style: italic; margin: .2rem 0}
-.small {color: #6b7280; font-size: .85rem}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+html, body, .stApp, .stMarkdown, button, input, textarea {{ font-family: 'Inter', system-ui, sans-serif !important; }}
+.stApp {{ background: {T['bg']}; }}
+[data-testid="stHeader"] {{ background: transparent; }}
+.block-container {{ max-width: 1240px; padding-top: 2.2rem; position: relative; z-index: 1; }}
+
+/* ---------- animated background: drifting blobs + grid lines that move with scroll ---------- */
+.bg {{ position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }}
+.blob {{ position: absolute; border-radius: 50%; filter: blur(70px); animation: drift 22s ease-in-out infinite alternate; }}
+.b1 {{ width: 520px; height: 520px; background: {T['blob1']}; top: -120px; left: -80px; }}
+.b2 {{ width: 460px; height: 460px; background: {T['blob2']}; top: 30%; right: -120px; animation-duration: 28s; }}
+.b3 {{ width: 380px; height: 380px; background: {T['blob3']}; bottom: -140px; left: 30%; animation-duration: 34s; }}
+@keyframes drift {{ 0% {{ transform: translate(0,0) scale(1); }} 50% {{ transform: translate(60px,40px) scale(1.08); }}
+                    100% {{ transform: translate(-40px,80px) scale(.95); }} }}
+.grid {{ position: absolute; inset: -50% 0 0 0; height: 200%;
+         background-image: linear-gradient({T['line']} 1px, transparent 1px), linear-gradient(90deg, {T['line']} 1px, transparent 1px);
+         background-size: 64px 64px;
+         mask-image: radial-gradient(ellipse at 50% 20%, black 30%, transparent 75%);
+         animation: gridmove linear both; animation-timeline: scroll(root); }}
+@keyframes gridmove {{ from {{ transform: translateY(0); }} to {{ transform: translateY(-25%); }} }}
+.lines {{ position: absolute; inset: 0; animation: linesmove linear both; animation-timeline: scroll(root); }}
+@keyframes linesmove {{ from {{ transform: translateY(0) rotate(0deg); }} to {{ transform: translateY(-180px) rotate(4deg); }} }}
+.lines path {{ stroke-dasharray: 8 10; animation: dash 30s linear infinite; }}
+@keyframes dash {{ to {{ stroke-dashoffset: -600; }} }}
+
+/* ---------- glass surfaces ---------- */
+.glass, [data-testid="stExpander"] details, div[data-baseweb="tab-list"], [data-testid="stStatusWidget"],
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > .stElementContainer .glass-anchor) {{
+  background: {T['glass']}; backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid {T['line']}; border-radius: 18px; box-shadow: {T['shadow']}; }}
+.glass {{ padding: 18px 22px; }}
+[data-testid="stExpander"] details {{ border-radius: 16px !important; }}
+
+/* search bar + inputs */
+div[data-baseweb="input"], div[data-baseweb="textarea"] {{
+  background: {T['glass_strong']} !important; backdrop-filter: blur(16px); border: 1px solid {T['line']} !important;
+  border-radius: 16px !important; box-shadow: {T['shadow']}; transition: box-shadow .2s, border-color .2s; }}
+div[data-baseweb="input"]:focus-within {{ border-color: {T['accent']} !important; box-shadow: 0 0 0 4px {T['accent']}33, {T['shadow']}; }}
+div[data-baseweb="input"] input {{ font-size: 16px !important; padding: 14px 16px !important; background: transparent !important; }}
+
+/* buttons */
+.stButton button, .stFormSubmitButton button, [data-testid="stPills"] button, .stLinkButton a {{
+  border-radius: 14px !important; border: 1px solid {T['line']} !important; background: {T['glass_strong']} !important;
+  backdrop-filter: blur(12px); transition: transform .15s ease, box-shadow .2s ease; }}
+.stButton button:hover, .stFormSubmitButton button:hover, [data-testid="stPills"] button:hover {{ transform: translateY(-1px); box-shadow: {T['shadow']}; }}
+button[kind="primary"], button[kind="primaryFormSubmit"], [data-testid="stBaseButton-primaryFormSubmit"] {{
+  background: linear-gradient(135deg, {T['accent']}, {T['accent2']}) !important; color: #fff !important; border: 0 !important;
+  font-weight: 600 !important; height: 52px; }}
+[data-testid="stPills"] button[aria-checked="true"], [data-testid="stPills"] button[kind="pillsActive"] {{
+  border-color: {T['accent']} !important; color: {T['accent']} !important; }}
+
+/* tabs */
+div[data-baseweb="tab-list"] {{ padding: 6px; gap: 4px; border-radius: 16px; width: fit-content; }}
+button[data-baseweb="tab"] {{ border-radius: 12px !important; padding: 8px 16px !important; background: transparent; }}
+button[data-baseweb="tab"][aria-selected="true"] {{ background: {T['accent']}22 !important; color: {T['accent']} !important; }}
+div[data-baseweb="tab-highlight"], div[data-baseweb="tab-border"] {{ display: none; }}
+
+/* typography + components */
+.eyebrow {{ font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700;
+            background: linear-gradient(90deg, {T['accent']}, {T['accent2']}); -webkit-background-clip: text; color: transparent; }}
+.hero {{ font-size: clamp(32px, 4.4vw, 52px); font-weight: 800; line-height: 1.04; letter-spacing: -.03em; margin: 8px 0 10px; }}
+.hero span {{ background: linear-gradient(90deg, {T['accent']}, {T['accent2']}); -webkit-background-clip: text; color: transparent; }}
+.sub {{ color: {T['muted']}; font-size: 17px; max-width: 720px; margin-bottom: 18px; }}
+.muted {{ color: {T['muted']}; font-size: 13px; }}
+.verdict {{ position: relative; overflow: hidden; }}
+.verdict::before {{ content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--vc); }}
+.vtag {{ display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 12px; letter-spacing: .1em;
+         text-transform: uppercase; color: var(--vc); background: color-mix(in srgb, var(--vc) 16%, transparent);
+         padding: 4px 10px; border-radius: 999px; }}
+.vh {{ font-size: 26px; font-weight: 750; letter-spacing: -.02em; margin: 10px 0 6px; }}
+.stats {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 14px 0 6px; }}
+.stat .v {{ font-size: 24px; font-weight: 750; letter-spacing: -.02em; }}
+.stat .k {{ font-size: 12px; color: {T['muted']}; text-transform: uppercase; letter-spacing: .08em; }}
+.factor {{ height: 100%; }}
+.factor .top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }}
+.factor .t {{ font-weight: 650; font-size: 16px; }}
+.pill {{ font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; color: var(--c);
+         background: color-mix(in srgb, var(--c) 16%, transparent); }}
+.dot {{ width: 8px; height: 8px; border-radius: 50%; background: var(--c); display: inline-block; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); }}
+.src a, a.src {{ color: {T['accent']} !important; text-decoration: none; font-size: 12.5px; margin-right: 10px; }}
+.quote {{ border-left: 3px solid {T['accent']}; padding: 4px 0 4px 12px; margin: 8px 0; font-style: italic; opacity: .92; }}
+.legend {{ display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: {T['muted']}; margin-top: 8px; }}
+.legend i {{ display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }}
+.opp {{ display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid {T['line']}; }}
+.opp:last-child {{ border-bottom: 0; }}
+.opp b {{ color: {T['accent']}; font-size: 13px; min-width: 22px; }}
+.fade {{ animation: fadeup .5s ease both; }}
+@keyframes fadeup {{ from {{ opacity: 0; transform: translateY(10px); }} to {{ opacity: 1; transform: none; }} }}
+iframe {{ border-radius: 18px; }}
+@media (max-width: 800px) {{ .stats {{ grid-template-columns: repeat(2, 1fr); }} }}
 </style>
+<div class="bg">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="grid"></div>
+  <svg class="lines" width="100%" height="140%" viewBox="0 0 1200 1400" preserveAspectRatio="none" fill="none">
+    <path d="M-50 220 C 300 120, 600 380, 1250 200" stroke="{T['accent']}" stroke-opacity=".35" stroke-width="1.2"/>
+    <path d="M-50 620 C 400 520, 700 820, 1250 600" stroke="{T['accent2']}" stroke-opacity=".30" stroke-width="1.2"/>
+    <path d="M-50 1040 C 350 940, 800 1200, 1250 980" stroke="{T['accent']}" stroke-opacity=".22" stroke-width="1"/>
+  </svg>
+</div>
 """, unsafe_allow_html=True)
 
-st.title("📍 Site Scout ATL")
-st.caption("Thinking of opening a business in Atlanta? Get a cited read on competitors, what customers "
-           "complain about, foot traffic, transit and parking, all from live web sources.")
+# ------------------------------------------------------------------ hero + search
+st.markdown('<div class="eyebrow">Site Scout ATL · Main Street</div>'
+            '<div class="hero">Should you open <span>right here?</span></div>'
+            '<div class="sub">Describe your business and the spot. We read competitors\' reviews, foot traffic, transit, '
+            'parking and local news, and give you a cited verdict in under a minute.</div>', unsafe_allow_html=True)
 
-# ---------- Input ----------
-if "question" not in st.session_state:
-    st.session_state.question = EXAMPLES["🌮 Tacos in West End"]
+with st.form("scout", border=False):
+    c1, c2 = st.columns([6, 1.2], vertical_alignment="bottom")
+    question = c1.text_input("Your idea", key="q", label_visibility="collapsed",
+                             placeholder="e.g. A late-night taco truck near Georgia Tech")
+    go = c2.form_submit_button("Scout this spot", type="primary", use_container_width=True)
+o1, o2 = st.columns([4, 2], vertical_alignment="center")
+pick = o1.pills("Examples", list(EXAMPLES), selection_mode="single", key="pick", label_visibility="collapsed")
+deep = o2.toggle("Read reviews in depth", value=True, help="Slower, but quotes real customers from readable review pages.")
 
-cols = st.columns(len(EXAMPLES) + 1)
-for col, (label, q) in zip(cols, EXAMPLES.items()):
-    if col.button(label, use_container_width=True):
-        st.session_state.question = q
-        st.session_state.pop("report", None)
-
-question = st.text_area("Describe your idea and where", key="question", height=80,
-                        placeholder="e.g. I want to open a late-night taco truck near Georgia Tech")
-deep = st.toggle("Read competitor reviews in depth (slower, more insight)", value=True)
-go = st.button("Scout this spot →", type="primary")
-
-if go and question.strip():
-    with st.status("Scouting…", expanded=True) as status:
+run_q = question.strip() if go and question.strip() else (EXAMPLES[pick] if pick and pick != st.session_state.get("last_pick") else None)
+if pick:
+    st.session_state.last_pick = pick
+if run_q:
+    with st.status("Scouting the spot…", expanded=True) as status:
         t0 = time.time()
         try:
-            report = build_vendor_report(question.strip(), deep=deep,
+            report = build_vendor_report(run_q, deep=deep,
                                          progress=lambda m: st.write(f"`{time.time() - t0:4.0f}s` {m}"))
+            st.session_state.report = report.model_dump()
+            status.update(label=f"Done in {time.time() - t0:.0f}s · {len(report.sources)} sources",
+                          state="complete", expanded=False)
         except Exception as exc:
-            status.update(label="Something went wrong", state="error")
-            st.error(f"{type(exc).__name__}: {exc}")
-            st.stop()
-        status.update(label=f"Done in {time.time() - t0:.0f}s · {len(report.sources)} sources",
-                      state="complete", expanded=False)
-    st.session_state.report = report.model_dump()
+            status.update(label="Couldn't scout that spot", state="error")
+            st.error(f"{type(exc).__name__}: {exc}. Try a street address or an Atlanta neighborhood name.")
 
 r = st.session_state.get("report")
 if not r:
-    st.info("Pick an example or describe your idea, then press **Scout this spot**.")
     st.stop()
 
-# ---------- Verdict ----------
-v = r["verdict"]
-emoji, color = VERDICT[v["rating"]]
-geo = r["geo"]
-station = r.get("nearest_station")
+# ------------------------------------------------------------------ verdict + stats
+v, geo, station = r["verdict"], r["geo"], r.get("nearest_station")
+vc = VERDICT.get(v["rating"], "#94a3b8")
 where = f"{geo.get('neighborhood') or r['query']['place']}" + (f" · NPU-{geo['npu']}" if geo.get("npu") else "")
-st.markdown(f"""<div class="verdict" style="background:{color}">
-<div class="small" style="color:#f3f4f6">{r['query']['business_type'].title()} · {where}</div>
-<h2>{emoji} {v['rating'].title()}: {v['headline']}</h2>{v['summary']}</div>""", unsafe_allow_html=True)
+st.markdown(f'<div class="glass verdict fade" style="--vc:{vc}">'
+            f'<span class="vtag"><span class="dot" style="--c:{vc}"></span>{e(v["rating"])}</span>'
+            f'<span class="muted" style="margin-left:10px">{e(r["query"]["business_type"].title())} · {e(where)}</span>'
+            f'<div class="vh">{e(v["headline"])}</div><div style="font-size:15.5px;line-height:1.6">{e(v["summary"])}</div></div>',
+            unsafe_allow_html=True)
 
-m1, m2, m3, m4 = st.columns(4)
-m1.metric("Nearest MARTA", station["name"] if station else "n/a",
-          f"{station['walk_min']} min walk" if station else None, delta_color="off")
 rated = [c for c in r["competitors"] if c.get("rating")]
-m2.metric("Competitors found", len(r["competitors"]),
-          f"avg {sum(c['rating'] for c in rated) / len(rated):.1f}★" if rated else None, delta_color="off")
-m3.metric("Customer quotes read", sum(len(c.get("review_quotes", [])) for c in r["competitors"]))
-m4.metric("Sources", len(r["sources"]))
+stats = [("Nearest MARTA", f"{station['walk_min']} min" if station else "n/a", station["name"] if station else ""),
+         ("Competitors", str(len(r["competitors"])), f"avg {sum(c['rating'] for c in rated) / len(rated):.1f} stars" if rated else "no ratings found"),
+         ("Customer quotes", str(sum(len(c.get("review_quotes", [])) for c in r["competitors"])), "from readable review pages"),
+         ("Sources", str(len(r["sources"])), "every claim is cited")]
+st.markdown('<div class="stats fade">' + "".join(
+    f'<div class="glass stat"><div class="k">{k}</div><div class="v">{e(val)}</div><div class="muted">{e(sub)}</div></div>'
+    for k, val, sub in stats) + "</div>", unsafe_allow_html=True)
 
-# ---------- Factors + map ----------
-left, right = st.columns([3, 2], gap="large")
 
-with left:
-    st.subheader("Site factors")
-    factors = r["factors"]
-    for row in range(0, len(factors), 2):
-        c1, c2 = st.columns(2)
-        for col, f in zip((c1, c2), factors[row:row + 2]):
-            e, word = SIGNAL[f["signal"]]
-            links = " ".join(f"[↗]({s['url']})" for s in f["sources"][:3])
-            col.markdown(f"""<div class="card"><h4>{e} {f['label']}</h4>{f['finding']}
-<div class="small">{word}</div></div>""", unsafe_allow_html=True)
-            if links:
-                col.caption(f"Sources: {links}")
+# ------------------------------------------------------------------ map
+def build_map() -> folium.Map:
+    m = folium.Map(location=[geo["lat"], geo["lon"]], zoom_start=15, tiles=None, control_scale=True,
+                   scrollWheelZoom=True)
+    folium.TileLayer(BASEMAP.format(s=SHADE, p="Base"), attr="Tiles &copy; Esri · &copy; OpenStreetMap",
+                     name="Clean map", max_zoom=19, max_native_zoom=16).add_to(m)
+    folium.TileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", attr="&copy; OpenStreetMap contributors",
+                     name="Detailed streets", max_zoom=19).add_to(m)
+    folium.TileLayer(BASEMAP.format(s=SHADE, p="Reference"), attr="&copy; Esri", name="Street names",
+                     overlay=True, show=True, max_zoom=19, max_native_zoom=16).add_to(m)
+    folium.Circle([geo["lat"], geo["lon"]], radius=805, color=T["accent"], weight=1.5, dash_array="6 8",
+                  fill=True, fill_opacity=0.04, tooltip="Half-mile walk").add_to(m)
+    if station:
+        folium.PolyLine([[geo["lat"], geo["lon"]], [station["lat"], station["lon"]]], color="#3b82f6", weight=3,
+                        dash_array="2 8", tooltip=f"{station['walk_min']} min walk to {station['name']}").add_to(m)
+    groups = {}
+    for p in r["places"]:
+        if p["kind"] == "site":
+            continue
+        label, col, show = KIND.get(p["kind"], KIND["other"])
+        if p["kind"] not in groups:
+            n = sum(1 for x in r["places"] if x["kind"] == p["kind"])
+            groups[p["kind"]] = folium.FeatureGroup(
+                name=f'<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:{col};margin-right:6px"></span>{label} ({n})',
+                show=show).add_to(m)
+        note = f'<div style="margin-top:4px;color:#555">{e(p["note"])}</div>' if p.get("note") else ""
+        folium.CircleMarker([p["lat"], p["lon"]], radius=8, color="#fff", weight=2, fill=True, fill_color=col,
+                            fill_opacity=.95, tooltip=p["name"],
+                            popup=folium.Popup(f'<div style="font-family:Inter,system-ui;font-size:13px;max-width:240px">'
+                                               f'<b>{e(p["name"])}</b><div style="color:{col};font-size:11px;font-weight:700;'
+                                               f'text-transform:uppercase;margin-top:2px">{label}</div>{note}</div>',
+                                               max_width=260)).add_to(groups[p["kind"]])
+    folium.CircleMarker([geo["lat"], geo["lon"]], radius=11, color="#fff", weight=3, fill=True,
+                        fill_color=T["accent"], fill_opacity=1, tooltip="Your spot").add_to(m)
+    Fullscreen(position="topleft").add_to(m)
+    folium.LayerControl(collapsed=False, position="topright").add_to(m)
+    return m
 
-with right:
-    st.subheader("Map")
-    if geo.get("lat") is not None:
-        fmap = folium.Map(location=[geo["lat"], geo["lon"]], zoom_start=15, tiles=None)
-        folium.TileLayer(tiles="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png",
-                         attr="&copy; OpenStreetMap contributors &copy; CARTO", subdomains="abcd",
-                         max_zoom=19, name="CARTO light").add_to(fmap)
-        for p in r["places"]:
-            color_, icon = PIN.get(p["kind"], PIN["other"])
-            tip = p["name"] + (f" · {p['note']}" if p.get("note") else "")
-            folium.Marker([p["lat"], p["lon"]], tooltip=tip,
-                          icon=folium.Icon(color=color_, icon=icon)).add_to(fmap)
-        folium.Circle([geo["lat"], geo["lon"]], radius=800, color="#ef4444", fill=False, weight=1,
-                      tooltip="~0.5 mile").add_to(fmap)
-        st_folium(fmap, height=430, use_container_width=True, returned_objects=[])
-        st.caption("⭐ your spot · 🍴 competitors · 🛣 MARTA · 🚗 parking · 🏠 housing · 🚩 attractions")
-    else:
-        st.warning("Couldn't place this address on the map.")
 
-# ---------- Opportunities ----------
-st.subheader("💡 What's missing: opportunities from customer reviews")
-for o in v["opportunities"]:
-    st.markdown(f"- {o}")
-if v.get("next_steps"):
-    with st.expander("Next steps"):
-        for s in v["next_steps"]:
-            st.markdown(f"- {s}")
+# ------------------------------------------------------------------ main tabs
+t_over, t_comp, t_opp, t_src = st.tabs(["Overview", f"Competitors ({len(r['competitors'])})",
+                                        f"Opportunities ({len(v['opportunities'])})", f"Sources ({len(r['sources'])})"])
 
-# ---------- Competitors ----------
-st.subheader("🍴 Competitors and what customers say")
-for c in r["competitors"]:
-    stars = f"{c['rating']}★" if c.get("rating") else "no rating found"
-    count = f" · {c['review_count']} reviews" if c.get("review_count") else ""
-    with st.expander(f"**{c['name']}**: {stars}{count}", expanded=bool(c.get("review_quotes"))):
-        a, b = st.columns(2)
-        a.markdown("**👍 Praised**\n" + ("\n".join(f"- {x}" for x in c["praised"]) or "_nothing found_"))
-        b.markdown("**👎 Complaints**\n" + ("\n".join(f"- {x}" for x in c["complaints"]) or "_nothing found_"))
-        for q in c.get("review_quotes", []):
-            st.markdown(f'<div class="quote">"{q}"</div>', unsafe_allow_html=True)
-        refs = [u for u in ([c.get("source_url")] + c.get("review_sources", [])) if u]
-        if refs:
-            st.caption("From: " + " · ".join(f"[{i + 1}]({u})" for i, u in enumerate(dict.fromkeys(refs))))
+with t_over:
+    left, right = st.columns([5, 6], gap="large")
+    with left:
+        factors = r["factors"]
+        for row in range(0, len(factors), 2):
+            cols = st.columns(2)
+            for col, f in zip(cols, factors[row:row + 2]):
+                c, word = SIG.get(f["signal"], SIG["unknown"])
+                links = "".join(f'<a class="src" href="{e(s["url"], quote=True)}" target="_blank">{e((s.get("title") or "source")[:28])}</a>'
+                                for s in f["sources"][:2])
+                col.markdown(f'<div class="glass factor fade"><div class="top"><span class="t">{e(f["label"])}</span>'
+                             f'<span class="pill" style="--c:{c}">{word}</span></div>'
+                             f'<div style="font-size:14px;line-height:1.5">{e(f["finding"])}</div>'
+                             f'<div class="src" style="margin-top:8px">{links}</div></div>', unsafe_allow_html=True)
+            st.write("")
+    with right:
+        if geo.get("lat") is not None:
+            st_folium(build_map(), height=520, use_container_width=True, returned_objects=[], key=f"map-{dark}")
+            kinds = sorted({p["kind"] for p in r["places"] if p["kind"] != "site"})
+            st.markdown('<div class="legend"><span><i style="background:' + T["accent"] + '"></i>Your spot</span>' +
+                        "".join(f'<span><i style="background:{KIND.get(k, KIND["other"])[1]}"></i>{KIND.get(k, KIND["other"])[0]}</span>'
+                                for k in kinds) + '<span>Toggle layers and switch map style at top right</span></div>',
+                        unsafe_allow_html=True)
+        else:
+            st.warning("Couldn't place this address on the map.")
 
-with st.expander(f"All {len(r['sources'])} sources"):
-    for s in r["sources"]:
-        st.markdown(f"- [{s['title']}]({s['url']})")
+with t_comp:
+    for c in r["competitors"]:
+        stars = f"{c['rating']} stars" if c.get("rating") else "no rating found"
+        count = f" · {c['review_count']} reviews" if c.get("review_count") else ""
+        with st.expander(f"**{c['name']}**  ·  {stars}{count}", expanded=bool(c.get("review_quotes"))):
+            a, b = st.columns(2)
+            a.markdown("**Customers like**\n" + ("\n".join(f"- {x}" for x in c["praised"]) or "_nothing found_"))
+            b.markdown("**Customers complain about**\n" + ("\n".join(f"- {x}" for x in c["complaints"]) or "_nothing found_"))
+            for q in c.get("review_quotes", []):
+                st.markdown(f'<div class="quote">"{e(q)}"</div>', unsafe_allow_html=True)
+            refs = [u for u in ([c.get("source_url")] + c.get("review_sources", [])) if u]
+            if refs:
+                st.markdown('<div class="src">' + "".join(f'<a class="src" href="{e(u, quote=True)}" target="_blank">Source {i + 1}</a>'
+                                                          for i, u in enumerate(dict.fromkeys(refs))) + "</div>", unsafe_allow_html=True)
 
-st.caption("Built with Claude + Tavily (search, extract). Reviews come from publicly readable pages; "
-           "Yelp and Google review pages can't be read directly.")
+with t_opp:
+    st.markdown('<div class="glass fade">' + "".join(f'<div class="opp"><b>{i + 1:02d}</b><div>{e(o)}</div></div>'
+                                                      for i, o in enumerate(v["opportunities"])) + "</div>", unsafe_allow_html=True)
+    if v.get("next_steps"):
+        st.write("")
+        st.markdown('<div class="glass fade"><div class="eyebrow" style="margin-bottom:6px">Next steps</div>' +
+                    "".join(f'<div class="opp"><b>{i + 1:02d}</b><div>{e(s)}</div></div>' for i, s in enumerate(v["next_steps"])) +
+                    "</div>", unsafe_allow_html=True)
+
+with t_src:
+    st.markdown('<div class="glass">' + "".join(f'<div class="opp"><b>{i + 1:02d}</b><a class="src" style="font-size:14px" '
+                                                 f'href="{e(s["url"], quote=True)}" target="_blank">{e(s["title"])}</a></div>'
+                                                 for i, s in enumerate(r["sources"])) + "</div>", unsafe_allow_html=True)
+
+st.markdown('<div class="muted" style="margin-top:28px;text-align:center">Built with Claude + Tavily (search, extract). '
+            'Reviews come from publicly readable pages such as review-site snippets, food guides and local press.</div>',
+            unsafe_allow_html=True)
