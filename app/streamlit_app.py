@@ -12,7 +12,7 @@ from pathlib import Path
 
 import folium
 import streamlit as st
-from streamlit_folium import st_folium
+import streamlit.components.v1 as components
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -193,7 +193,7 @@ def build_map() -> folium.Map:
                    control_scale=True)
     folium.TileLayer(ESRI.format(shade=SHADE, part="Base"), attr=ESRI_ATTR, name="Map: Simple", max_zoom=19,
                      max_native_zoom=16).add_to(m)
-    folium.TileLayer(OSM_URL, attr=OSM_ATTR, name="Map: Streets (OpenStreetMap)", max_zoom=19).add_to(m)
+    folium.TileLayer(OSM_URL, attr=OSM_ATTR, name="Map: Streets (OpenStreetMap)", max_zoom=19, show=False).add_to(m)
     folium.TileLayer(ESRI.format(shade=SHADE, part="Reference"), attr=ESRI_ATTR, name="Street labels", overlay=True,
                      control=True, max_zoom=19, max_native_zoom=16).add_to(m)
     hood = neighborhood_shapes().get((geo.get("neighborhood") or "").lower())
@@ -249,7 +249,7 @@ def build_map() -> folium.Map:
     return m
 
 
-st_folium(build_map(), height=520, use_container_width=True, returned_objects=[], key=f"map-{dark}")
+components.html(build_map().get_root().render(), height=520)
 if not (extra.get("pois") or {}).get("healthcare") and not (extra.get("pois") or {}).get("schools"):
     st.caption("Nearby-places layers are unavailable right now (OpenStreetMap did not respond).")
 

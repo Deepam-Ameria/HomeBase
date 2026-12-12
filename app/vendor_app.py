@@ -10,7 +10,7 @@ from pathlib import Path
 import folium
 import streamlit as st
 from folium.plugins import Fullscreen
-from streamlit_folium import st_folium
+import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -202,6 +202,11 @@ o1, o2 = st.columns([5, 2], vertical_alignment="center")
 pick = o1.pills("Examples", list(EXAMPLES), selection_mode="single", key="pick", label_visibility="collapsed")
 deep = o2.toggle("Read reviews in depth", value=True, help="Slower, but quotes real customers from readable review pages.")
 
+if "demo" in st.query_params and "report" not in st.session_state:  # ?demo=<example name or question>
+    _d = st.query_params["demo"]
+    pick = _d if _d in EXAMPLES else None
+    if not pick:
+        question, go = _d, True
 run_q = question.strip() if go and question.strip() else (
     EXAMPLES[pick] if pick and pick != st.session_state.get("last_pick") else None)
 if pick:
@@ -267,7 +272,7 @@ def build_map() -> folium.Map:
     folium.TileLayer(BASEMAP.format(s=SHADE, p="Base"), attr="Tiles &copy; Esri · &copy; OpenStreetMap",
                      name="Clean map", max_zoom=19, max_native_zoom=16).add_to(m)
     folium.TileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", attr="&copy; OpenStreetMap contributors",
-                     name="Detailed streets", max_zoom=19).add_to(m)
+                     name="Detailed streets", max_zoom=19, show=False).add_to(m)
     folium.TileLayer(BASEMAP.format(s=SHADE, p="Reference"), attr="&copy; Esri", name="Street names",
                      overlay=True, show=True, max_zoom=19, max_native_zoom=16).add_to(m)
     folium.Circle([geo["lat"], geo["lon"]], radius=805, color=T["accent"], weight=1.5, dash_array="6 8",
@@ -295,7 +300,6 @@ def build_map() -> folium.Map:
     folium.CircleMarker([geo["lat"], geo["lon"]], radius=11, color="#fff", weight=3, fill=True,
                         fill_color=T["accent"], fill_opacity=1, tooltip="Your spot").add_to(m)
     Fullscreen(position="topleft").add_to(m)
-    folium.LayerControl(collapsed=False, position="topright").add_to(m)
     return m
 
 
@@ -311,6 +315,7 @@ def build_map2() -> folium.Map:
                             fill=True, fill_color=col, fill_opacity=.95,
                             tooltip=f"{s_['mode']}: {s_['name']} {('· ' + s_['routes']) if s_['routes'] else ''} · {s_['walk_min']} min").add_to(fg)
     fg.add_to(m)
+    folium.LayerControl(collapsed=False, position="topright").add_to(m)
     return m
 
 
@@ -318,7 +323,7 @@ st.markdown('<div class="sec">The location</div>', unsafe_allow_html=True)
 mcol, tcol = st.columns([7, 3], gap="large")
 with mcol:
     if has_geo:
-        st_folium(build_map2(), height=560, use_container_width=True, returned_objects=[], key=f"map2-{dark}")
+        components.html(build_map2().get_root().render(), height=560)
         kinds = sorted({p["kind"] for p in r["places"] if p["kind"] != "site"})
         st.markdown('<div class="legend"><span><i style="background:' + T["accent"] + '"></i>Your spot</span>' +
                     "".join(f'<span><i style="background:{KIND.get(k, KIND["other"])[1]}"></i>{KIND.get(k, KIND["other"])[0]}</span>'
