@@ -1,0 +1,78 @@
+"""Data shapes for the vendor pivot: "Should I open my taco place here?"
+
+`VendorReport.model_dump()` is the contract for a vendor UI.
+"""
+from __future__ import annotations
+
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field
+
+from homebase.models.briefing import Geo, Source
+
+Signal = Literal["good", "ok", "concern", "unknown"]
+FactorKey = Literal["transit", "competition", "demand", "footfall", "parking", "risks"]
+VendorPlaceKind = Literal["site", "competitor", "transit", "parking", "housing", "attraction", "risk", "other"]
+
+
+class VendorQuery(BaseModel):
+    question: str
+    business_type: str                       # e.g. "taco restaurant", "food truck", "barbershop"
+    concept: str                             # short search term, e.g. "tacos"
+    place: str
+    notes: list[str] = Field(default_factory=list)  # e.g. "late-night", "food truck", "small budget"
+
+
+class Competitor(BaseModel):
+    name: str
+    address: Optional[str] = None
+    rating: Optional[float] = None           # stars as printed in the source, if any
+    review_count: Optional[int] = None
+    praised: list[str] = Field(default_factory=list)      # what reviewers like
+    complaints: list[str] = Field(default_factory=list)   # what reviewers dislike
+    source_url: Optional[str] = None
+
+
+class Factor(BaseModel):
+    key: FactorKey
+    label: str
+    signal: Signal
+    finding: str                             # one sentence
+    details: list[str] = Field(default_factory=list)
+    sources: list[Source] = Field(default_factory=list)
+
+
+class Station(BaseModel):
+    name: str
+    distance_mi: float
+    walk_min: int
+    lat: float
+    lon: float
+
+
+class VendorPlace(BaseModel):
+    name: str
+    kind: VendorPlaceKind = "other"
+    lat: float
+    lon: float
+    note: Optional[str] = None
+
+
+class Verdict(BaseModel):
+    rating: Literal["promising", "mixed", "risky"]
+    headline: str                            # under 12 words
+    summary: str                             # 2-3 sentences
+    opportunities: list[str] = Field(default_factory=list)  # what's missing / what people want
+    next_steps: list[str] = Field(default_factory=list)
+
+
+class VendorReport(BaseModel):
+    query: VendorQuery
+    geo: Geo
+    verdict: Verdict
+    factors: list[Factor] = Field(default_factory=list)
+    competitors: list[Competitor] = Field(default_factory=list)
+    nearest_station: Optional[Station] = None
+    places: list[VendorPlace] = Field(default_factory=list)
+    sources: list[Source] = Field(default_factory=list)
+    generated_at: Optional[str] = None
