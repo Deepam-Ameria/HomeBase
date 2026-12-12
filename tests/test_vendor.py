@@ -56,6 +56,8 @@ def test_build_vendor_report_end_to_end(monkeypatch):
     monkeypatch.setattr(vendor, "write_verdict", lambda *a: Verdict(rating="promising", headline="h", summary="s"))
     monkeypatch.setattr(vendor, "census_geocode", lambda a: {"lat": 33.74, "lon": -84.41, "matched": a})
     monkeypatch.setattr(vendor, "deep_reviews", lambda q, g, c, o, say: (c, o + ["from reviews"]))
+    monkeypatch.setattr(vendor, "compare_prices", lambda q, g, c: None)
+    monkeypatch.setattr(vendor, "recent_changes", lambda q, g: None)
 
     r = vendor.build_vendor_report("taco?", progress=msgs.append)
 
@@ -93,3 +95,37 @@ def test_deep_reviews_uses_enriched_output(monkeypatch):
     monkeypatch.setattr(vendor, "enrich_competitors", lambda q, c, o, p: enriched)
     comps, opps = vendor.deep_reviews(Q, GEO, [Competitor(name="X")], ["o"])
     assert comps[0].review_quotes == ["great"] and opps == ["faster service"]
+
+
+def test_compare_prices_none_without_results(monkeypatch):
+    monkeypatch.setattr(vendor, "find_menu_prices", lambda q, g, c: [])
+    assert vendor.compare_prices(Q, GEO, [Competitor(name="X")]) is None
+
+
+def test_compare_prices_never_raises(monkeypatch):
+    monkeypatch.setattr(vendor, "find_menu_prices", lambda q, g, c: [{"competitor": "X", "url": "u", "content": "$4"}])
+    def boom(*a, **k):
+        raise RuntimeError("overloaded")
+    monkeypatch.setattr(vendor, "_claude", boom)
+    monkeypatch.setattr(vendor, "cached", lambda ns, payload, fn: fn())
+    assert vendor.compare_prices(Q, GEO, [Competitor(name="X")]) is None
+
+
+def test_optional_features_can_be_switched_off(monkeypatch):
+    called = []
+    monkeypatch.setattr(vendor, "parse_vendor_question", lambda q: Q)
+    monkeypatch.setattr(vendor, "locate", lambda p: GEO)
+    monkeypatch.setattr(vendor, "_stations", lambda: STATIONS)
+    monkeypatch.setattr(vendor, "search_many", lambda qs, max_workers=9: [])
+    monkeypatch.setattr(vendor, "analyze_market", lambda *a: vendor._Market(
+        competitors=[], competition=_factor("competition"), demand=_factor("demand")))
+    monkeypatch.setattr(vendor, "analyze_site", lambda *a: vendor._Site(
+        transit=_factor("transit"), footfall=_factor("footfall"), parking=_factor("parking"), risks=_factor("risks")))
+    monkeypatch.setattr(vendor, "write_verdict", lambda *a: Verdict(rating="mixed", headline="h", summary="s"))
+    monkeypatch.setattr(vendor, "deep_reviews", lambda *a: called.append("deep") or (a[2], a[3]))
+    monkeypatch.setattr(vendor, "compare_prices", lambda *a: called.append("prices"))
+    monkeypatch.setattr(vendor, "recent_changes", lambda *a: called.append("monitor"))
+    r = vendor.build_vendor_report("x", deep=False, prices=False, monitor=False)
+    assert called == [] and r.price_comparison is None and r.recent_changes is None
+    vendor.build_vendor_report("x")
+    assert sorted(called) == ["deep", "monitor", "prices"]

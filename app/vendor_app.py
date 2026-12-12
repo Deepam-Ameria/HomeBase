@@ -224,7 +224,7 @@ if run_q:
     with st.status("Scouting the spot…", expanded=True) as status:
         t0 = time.time()
         try:
-            report = build_vendor_report(run_q, deep=deep,
+            report = build_vendor_report(run_q, deep=deep, prices=False, monitor=True,
                                          progress=lambda m: st.write(f"`{time.time() - t0:4.0f}s` {m}"))
             st.session_state.report = report.model_dump()
             status.update(label=f"Done in {time.time() - t0:.0f}s · {len(report.sources)} sources",
@@ -466,6 +466,20 @@ a.markdown('<div class="glass fade" style="height:100%"><div class="eyebrow" sty
 b.markdown('<div class="glass fade" style="height:100%"><div class="eyebrow" style="margin-bottom:6px">Next steps</div>' +
            "".join(f'<div class="opp"><b>{i + 1:02d}</b><div>{e(s_)}</div></div>' for i, s_ in enumerate(v.get("next_steps", []))) +
            "</div>", unsafe_allow_html=True)
+
+rc = r.get("recent_changes") or {}
+changes = rc.get("changes") or []
+st.markdown(f'<div class="sec">What changed nearby · last 30 days</div>', unsafe_allow_html=True)
+if changes:
+    st.markdown('<div class="glass fade">' + "".join(
+        f'<div class="opp"><b style="min-width:96px">{e(c.get("date") or "Recent")}</b><div>{e(c.get("summary", ""))} '
+        + (f'<a class="src" href="{e(c["source_url"], quote=True)}" target="_blank">Source</a>' if c.get("source_url") else "")
+        + '</div></div>' for c in changes) +
+        f'<div class="muted" style="margin-top:10px">Tavily monitor: openings, closings and news for {e(r["query"]["concept"])} '
+        f'in {e(area_name)}{" · checked " + e(rc["last_checked"].replace("T", " ")[:16]) if rc.get("last_checked") else ""}</div></div>',
+        unsafe_allow_html=True)
+else:
+    st.markdown('<div class="muted">No relevant openings or closings found nearby in the past 30 days.</div>', unsafe_allow_html=True)
 
 st.markdown(f'<div class="sec">Parking · {len(X["parking"])} options</div>', unsafe_allow_html=True)
 if X["parking"]:
