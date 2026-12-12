@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from homebase.vendor import build_vendor_report  # noqa: E402
 
-st.set_page_config(page_title="Site Scout ATL", layout="wide")
+st.set_page_config(page_title="Plot & Plate", layout="wide")
 e = html.escape
 
 EXAMPLES = {
@@ -55,10 +55,10 @@ SHADE = "Dark" if dark else "Light"
 st.markdown(f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-html, body, .stApp, .stMarkdown, button, input, textarea {{ font-family: 'Inter', system-ui, sans-serif !important; }}
+html, body, .stApp, .stMarkdown, button, input, textarea {{ font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'Inter', system-ui, sans-serif !important; -webkit-font-smoothing: antialiased; }}
 .stApp {{ background: {T['bg']}; }}
 [data-testid="stHeader"] {{ background: transparent; }}
-.block-container {{ max-width: 1240px; padding-top: 2.2rem; position: relative; z-index: 1; }}
+.block-container {{ max-width: 1560px; padding: 2.2rem 2.5rem 3rem; position: relative; z-index: 1; }}
 
 /* ---------- animated background: drifting blobs + grid lines that move with scroll ---------- */
 .bg {{ position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }}
@@ -184,10 +184,14 @@ st.markdown(f"""<style>
 .comp ul {{ margin: 6px 0 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.55; }}
 .lbl {{ font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: 10px; }}
 .noreviews {{ opacity: .62; }}
+.oppgrid {{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }}
+.oppc {{ border: 1px solid {T['line']}; border-radius: 14px; padding: 12px 14px; background: color-mix(in srgb, {T['accent']} 7%, transparent); }}
+.oppc .ot {{ font-weight: 700; font-size: 15px; color: {T['accent']}; }}
+.oppc .ol {{ font-size: 13.5px; line-height: 1.45; margin-top: 3px; }}
 </style>""", unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ hero + search
-st.markdown('<div class="topbar"><div class="brand">Site Scout <b>ATL</b></div>'
+st.markdown('<div class="topbar"><div class="brand">' + '<svg width="30" height="30" viewBox="0 0 32 32" style="vertical-align:-8px;margin-right:10px"><defs><linearGradient id="pp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient></defs><circle cx="16" cy="16" r="14" fill="none" stroke="url(#pp)" stroke-width="2.5"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="url(#pp)" stroke-width="1.5" opacity=".6"/><path d="M16 9.5c-2.6 0-4.5 1.9-4.5 4.4 0 3.2 4.5 8.1 4.5 8.1s4.5-4.9 4.5-8.1c0-2.5-1.9-4.4-4.5-4.4z" fill="url(#pp)"/><circle cx="16" cy="13.9" r="1.6" fill="#fff"/></svg>'.format(a=T['accent'], b=T['accent2']) + 'Plot <b>&amp;</b> Plate</div>'
             '<div class="chip">Claude + Tavily · live, cited web research</div></div>'
             '<div class="hero">Should your restaurant open <span>right here?</span></div>'
             '<div class="sub">For restaurants, cafes, food trucks and bakeries across metro Atlanta. Tell us the food and the spot: '
@@ -272,6 +276,17 @@ def comp_key(c):
 comps = sorted(r["competitors"], key=comp_key)
 rated = [c for c in comps if c.get("rating")]
 
+from extras import google_link, run_all, travel  # noqa: E402
+_xkey = (r["query"]["question"], geo["lat"], geo["lon"])
+if st.session_state.get("_xkey") != _xkey:
+    with st.spinner("Pinning every competitor and checking parking…"):
+        st.session_state._x = run_all({**r, "geo": geo})
+    st.session_state._xkey = _xkey
+X = st.session_state._x
+area_name = geo.get("neighborhood") or r["query"]["place"]
+PARK_LABEL = {"street": "Street parking", "garage": "Garage / deck", "surface_lot": "Parking lot", "free": "Free parking",
+              "monthly_or_business": "Rent spaces for your business", "validation": "Customer validation"}
+
 # ------------------------------------------------------------------ verdict + KPIs
 st.markdown('<div class="sec">The verdict</div>', unsafe_allow_html=True)
 st.markdown(f'<div class="glass verdict fade" style="--vc:{vc};padding:26px 30px">'
@@ -307,7 +322,7 @@ def build_map() -> folium.Map:
                         dash_array="2 8", tooltip=f"{station['walk_min']} min walk to {station['name']}").add_to(m)
     groups = {}
     for p in r["places"]:
-        if p["kind"] == "site":
+        if p["kind"] in ("site", "housing", "competitor"):
             continue
         label, col, show = KIND.get(p["kind"], KIND["other"])
         if p["kind"] not in groups:
@@ -315,13 +330,40 @@ def build_map() -> folium.Map:
             groups[p["kind"]] = folium.FeatureGroup(
                 name=f'<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:{col};margin-right:6px"></span>{label} ({n})',
                 show=show).add_to(m)
-        note = f'<div style="margin-top:4px;color:#555">{e(p["note"])}</div>' if p.get("note") else ""
+        tv = travel(geo["lat"], geo["lon"], p["lat"], p["lon"])
+        note = (f'<div style="margin-top:4px;color:#555">{e(p["note"])}</div>' if p.get("note") else "") + \
+               f'<div style="margin-top:4px;color:#555">{tv["miles"]} mi · ~{tv["drive_min"]} min drive · ~{tv["walk_min"]} min walk</div>'
         folium.CircleMarker([p["lat"], p["lon"]], radius=8, color="#fff", weight=2, fill=True, fill_color=col,
                             fill_opacity=.95, tooltip=p["name"],
                             popup=folium.Popup(f'<div style="font-family:Inter,system-ui;font-size:13px;max-width:240px">'
                                                f'<b>{e(p["name"])}</b><div style="color:{col};font-size:11px;font-weight:700;'
                                                f'text-transform:uppercase;margin-top:2px">{label}</div>{note}</div>',
                                                max_width=260)).add_to(groups[p["kind"]])
+    cg = folium.FeatureGroup(name='<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#f97316;'
+                                  f'margin-right:6px"></span>Competitors ({len(X["comp_pins"])} of {len(comps)})', show=True).add_to(m)
+    for c in comps:
+        loc = X["comp_pins"].get(c["name"])
+        if not loc:
+            continue
+        tv = travel(geo["lat"], geo["lon"], loc["lat"], loc["lon"])
+        stars = f'{c["rating"]} stars' + (f' · {c["review_count"]:,} reviews' if c.get("review_count") else "") if c.get("rating") else "No rating found"
+        folium.CircleMarker([loc["lat"], loc["lon"]], radius=8, color="#fff", weight=2, fill=True, fill_color="#f97316",
+                            fill_opacity=.95, tooltip=c["name"],
+                            popup=folium.Popup(f'<div style="font-family:-apple-system,system-ui;font-size:13px;max-width:240px"><b>{e(c["name"])}</b>'
+                                               f'<div style="color:#f97316;font-size:11px;font-weight:700;margin-top:2px">COMPETITOR · {e(stars)}</div>'
+                                               f'<div style="margin-top:4px;color:#555">{tv["miles"]} mi · ~{tv["drive_min"]} min drive</div>'
+                                               f'<a href="{google_link(c["name"], area_name)}" target="_blank">Open in Google Maps</a></div>',
+                                               max_width=260)).add_to(cg)
+    pk = [o for o in X["parking"] if o.get("lat")]
+    if pk:
+        pg = folium.FeatureGroup(name='<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#8b5cf6;'
+                                      f'margin-right:6px"></span>Parking ({len(pk)})', show=True).add_to(m)
+        for o in pk:
+            folium.CircleMarker([o["lat"], o["lon"]], radius=7, color="#fff", weight=2, fill=True, fill_color="#8b5cf6",
+                                fill_opacity=.95, tooltip=o["name"],
+                                popup=folium.Popup(f'<div style="font-family:-apple-system,system-ui;font-size:13px;max-width:240px"><b>{e(o["name"])}</b>'
+                                                   f'<div style="color:#8b5cf6;font-size:11px;font-weight:700;margin-top:2px">{e(PARK_LABEL.get(o["type"], "Parking").upper())}</div>'
+                                                   f'<div style="margin-top:4px;color:#555">{e(o["detail"])}</div></div>', max_width=260)).add_to(pg)
     folium.CircleMarker([geo["lat"], geo["lon"]], radius=11, color="#fff", weight=3, fill=True,
                         fill_color=T["accent"], fill_opacity=1, tooltip=approx or "Your spot").add_to(m)
     Fullscreen(position="topleft").add_to(m)
@@ -365,7 +407,7 @@ with tcol:
         if s_:
             rows.append(f'<div class="tr" style="--c:{col}"><div><div class="m">{mode}</div><div class="n">{e(s_["name"])}</div>'
                         f'<div class="muted">{e(s_["routes"]) if s_["routes"] else ""}</div></div>'
-                        f'<div class="w">{s_["walk_min"]} min<small>{s_["miles"]} mi walk</small></div></div>')
+                        f'<div class="w">{s_["walk_min"]} min<small>walk · ~{travel(geo["lat"], geo["lon"], s_["lat"], s_["lon"])["drive_min"]} min drive</small></div></div>')
     if not rows:
         rows.append('<div class="muted">No transit stops found within a mile.</div>')
     st.markdown('<div class="glass fade" style="height:100%"><div class="eyebrow" style="margin-bottom:4px">Getting here</div>'
@@ -400,6 +442,8 @@ def comp_card(c) -> str:
     quote = f'<div class="quote">"{e(c["review_quotes"][0])}"</div>' if c.get("review_quotes") else ""
     refs = [u for u in ([c.get("source_url")] + c.get("review_sources", [])) if u]
     links = "".join(f'<a class="src" href="{e(u, quote=True)}" target="_blank">Source {i + 1}</a>' for i, u in enumerate(dict.fromkeys(refs)))
+    links = (f'<a class="src" style="font-weight:700" href="{google_link(c["name"], area_name)}" target="_blank">Open in Google Maps</a>' + links +
+             ('' if c["name"] in X["comp_pins"] else '<span class="muted">· not on map</span>'))
     body = ((f'<div class="lbl" style="color:#22c55e">Customers like</div><ul>{likes}</ul>' if likes else "") +
             (f'<div class="lbl" style="color:#ef4444">Customers complain about</div><ul>{gripes}</ul>' if gripes else "") +
             quote) or '<div class="muted" style="margin-top:8px">No public reviews found.</div>'
@@ -416,12 +460,24 @@ for row in range(0, len(comps), 2):
 # ------------------------------------------------------------------ opportunities + next steps side by side
 st.markdown('<div class="sec">The opportunity</div>', unsafe_allow_html=True)
 a, b = st.columns(2, gap="medium")
-a.markdown('<div class="glass fade" style="height:100%"><div class="eyebrow" style="margin-bottom:6px">What customers want and nobody offers</div>' +
-           "".join(f'<div class="opp"><b>{i + 1:02d}</b><div>{e(o)}</div></div>' for i, o in enumerate(v["opportunities"])) +
-           "</div>", unsafe_allow_html=True)
+a.markdown('<div class="glass fade" style="height:100%"><div class="eyebrow" style="margin-bottom:12px">What diners want and nobody offers</div>'
+           '<div class="oppgrid">' + "".join(f'<div class="oppc"><div class="ot">{e(o["tag"])}</div><div class="ol">{e(o["line"])}</div></div>'
+                                             for o in X["opps"]) + '</div></div>', unsafe_allow_html=True)
 b.markdown('<div class="glass fade" style="height:100%"><div class="eyebrow" style="margin-bottom:6px">Next steps</div>' +
            "".join(f'<div class="opp"><b>{i + 1:02d}</b><div>{e(s_)}</div></div>' for i, s_ in enumerate(v.get("next_steps", []))) +
            "</div>", unsafe_allow_html=True)
+
+st.markdown(f'<div class="sec">Parking · {len(X["parking"])} options</div>', unsafe_allow_html=True)
+if X["parking"]:
+    pcols = st.columns(3, gap="medium")
+    for i, o in enumerate(X["parking"]):
+        src = f'<a class="src" href="{e(o["source_url"], quote=True)}" target="_blank">Source</a>' if o.get("source_url") else ""
+        pcols[i % 3].markdown(f'<div class="glass fade" style="margin-bottom:14px"><div class="lbl" style="color:#8b5cf6;margin-top:0">'
+                              f'{e(PARK_LABEL.get(o["type"], "Parking"))}</div><div style="font-weight:650;margin:4px 0">{e(o["name"])}</div>'
+                              f'<div style="font-size:14px;line-height:1.5">{e(o["detail"])}</div><div style="margin-top:8px">{src}</div></div>',
+                              unsafe_allow_html=True)
+else:
+    st.markdown('<div class="muted">No parking details found in public sources for this spot.</div>', unsafe_allow_html=True)
 
 with st.expander(f"All {len(r['sources'])} sources"):
     for i, s_ in enumerate(r["sources"]):
