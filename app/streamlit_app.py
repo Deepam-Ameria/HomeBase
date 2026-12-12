@@ -32,8 +32,12 @@ DEMOS = {  # label -> pre-run briefing file (instant, offline-safe)
 # ------------------------------------------------------------------ theme
 dark = (getattr(st.context, "theme", None) and st.context.theme.type == "dark") or False
 ACCENT = "#7aa7ff" if dark else "#1f4e79"
-TILES = f"https://{{s}}.basemaps.cartocdn.com/{'dark_all' if dark else 'light_all'}/{{z}}/{{x}}/{{y}}{{r}}.png"
-TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+# Basemaps that need no API key (CARTO now returns an "API key required" placeholder tile).
+ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_{shade}_Gray_{part}/MapServer/tile/{{z}}/{{y}}/{{x}}"
+ESRI_ATTR = "Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
+SHADE = "Dark" if dark else "Light"
+OSM_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+OSM_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 # One palette used by CSS, map layers and badges. Mid-tones read on both light and dark backgrounds.
 C = {"decided": "#8a8f98", "funded": "#2e9e6a", "upcoming": "#e0533d", "planned": "#4f86e8",
      "in_progress": "#d98a1c", "not_planned": "#e0533d",
@@ -183,8 +187,13 @@ def legend(name: str, color: str, n: int | None = None) -> str:
 
 
 def build_map() -> folium.Map:
-    m = folium.Map(location=[geo.get("lat", 33.749), geo.get("lon", -84.388)], zoom_start=15, tiles=TILES, attr=TILE_ATTR,
+    m = folium.Map(location=[geo.get("lat", 33.749), geo.get("lon", -84.388)], zoom_start=15, tiles=None,
                    control_scale=True)
+    folium.TileLayer(ESRI.format(shade=SHADE, part="Base"), attr=ESRI_ATTR, name="Map: Simple", max_zoom=19,
+                     max_native_zoom=16).add_to(m)
+    folium.TileLayer(OSM_URL, attr=OSM_ATTR, name="Map: Streets (OpenStreetMap)", max_zoom=19).add_to(m)
+    folium.TileLayer(ESRI.format(shade=SHADE, part="Reference"), attr=ESRI_ATTR, name="Street labels", overlay=True,
+                     control=True, max_zoom=19, max_native_zoom=16).add_to(m)
     hood = neighborhood_shapes().get((geo.get("neighborhood") or "").lower())
     if hood:
         folium.GeoJson(hood, name="neighborhood", control=False,
