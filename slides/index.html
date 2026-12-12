@@ -58,7 +58,7 @@
   /* tavily table */
   table { border-collapse: collapse; width: 100%; font-size: 1.2vw; }
   th { text-align: left; color: var(--muted); font-weight: 600; padding: 1vh .8vw; border-bottom: 2px solid var(--line); }
-  td { padding: 1.3vh .8vw; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td { padding: 1vh .8vw; border-bottom: 1px solid var(--line); vertical-align: top; }
   td.feat { white-space: nowrap; }
   .chip { display: inline-block; padding: .3vh .7vw; border-radius: 6px; font-weight: 700; font-size: 1.05vw;
     background: var(--peach-soft); color: var(--peach); margin: 0 .3vw .3vh 0; }
@@ -129,11 +129,11 @@
     <div class="arrow step">→</div>
     <div class="node step"><div class="ic">📍</div><b>Locate</b><span>Census · City GIS · MARTA feed</span></div>
     <div class="arrow step">→</div>
-    <div class="node tavily step"><div class="ic">🔎</div><b>Tavily search</b><span>12–15 searches, in parallel</span></div>
+    <div class="node tavily step"><div class="ic">🔎</div><b>Tavily search</b><span>20–25 searches, in parallel</span></div>
     <div class="arrow step">→</div>
     <div class="node tavily step"><div class="ic">📄</div><b>Tavily extract</b><span>reads review pages</span></div>
     <div class="arrow step">→</div>
-    <div class="node step"><div class="ic">🧠</div><b>Claude</b><span>5 calls · cites every claim</span></div>
+    <div class="node step"><div class="ic">🧠</div><b>Claude</b><span>5–6 calls · cites every claim</span></div>
     <div class="arrow step">→</div>
     <div class="node step"><div class="ic">🟢</div><b>Verdict</b><span>opportunities · map</span></div>
   </div>
@@ -157,9 +157,17 @@
         <td class="feat"><span class="chip">extract</span><span class="chip pattern">entity pattern</span></td>
         <td>One extract reads up to 20 pages, focused on “what people love, complaints, rating”. Claude builds a record
             per competitor: rating, complaints, verbatim quotes.</td></tr>
+      <tr class="step"><td>Comparing menu prices…</td>
+        <td class="feat"><span class="chip">search</span></td>
+        <td>One search per competitor for menu prices on restaurant sites, menu sites and delivery apps. Claude builds a
+            price table of common items (e.g. single taco, quesadilla) with a suggested price point.</td></tr>
+      <tr class="step"><td>What changed nearby</td>
+        <td class="feat"><span class="chip">monitor</span></td>
+        <td>Live checks for openings and closings from the past 30 days, kept only if they match your neighborhood
+            <i>and</i> your kind of business. Tagged 🟢 opening / 🔴 closing.</td></tr>
     </tbody>
   </table>
-  <div class="totals step">Per report: <b>12–15 Tavily searches + 1 Tavily extract</b> + 5 Claude calls</div>
+  <div class="totals step">Per report: <b>search · extract · monitor</b>, 20–25 Tavily searches + 1 extract, plus 5–6 Claude calls</div>
 </section>
 
 <!-- 5. Trust -->
