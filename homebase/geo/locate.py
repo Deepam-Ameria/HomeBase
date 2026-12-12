@@ -21,7 +21,7 @@ from homebase.models.briefing import Geo
 
 CENSUS_URL = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
-PHOTON_URL = "https://photon.komoot.io/api/"
+ESRI_GEOCODE_URL = "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates"
 ATL_CENTER = (33.749, -84.388)
 _FILLER = re.compile(r"^(near|around|by|close to|next to|in|at|off of|off|the area (near|around))\s+", re.I)
 
@@ -31,23 +31,30 @@ def clean_place(place: str) -> str:
     return _FILLER.sub("", (place or "").strip()).strip(" ,.")
 
 
-def photon_geocode(query: str, bias: tuple[float, float] = ATL_CENTER) -> Optional[dict]:
-    """OpenStreetMap-based geocoder that understands landmarks and business names. Free, no key.
+def esri_geocode(query: str, bias: tuple[float, float] = ATL_CENTER) -> Optional[dict]:
+    """Esri World Geocoder (no key for non-stored lookups): cities, landmarks, businesses, addresses.
 
-    Results are biased toward `bias` and must fall inside metro Atlanta.
+    Biased toward `bias`; results must be in Georgia.
     """
+    q = query if re.search(r",\s*(GA|Georgia)\b", query, re.I) else f"{query}, GA"
+
     def call():
-        r = requests.get(PHOTON_URL, params={"q": query, "lat": bias[0], "lon": bias[1], "limit": 5},
+        r = requests.get(ESRI_GEOCODE_URL, params={"SingleLine": q, "f": "json", "maxLocations": 3,
+                                                   "outFields": "PlaceName,Type,City",
+                                                   "location": f"{bias[1]},{bias[0]}"},
                          headers={"User-Agent": USER_AGENT}, timeout=15)
         r.raise_for_status()
-        for f in r.json().get("features", []):
-            lon, lat = f["geometry"]["coordinates"]
-            if 33.4 < lat < 34.2 and -84.8 < lon < -84.0:
-                pr = f.get("properties", {})
-                label = ", ".join(x for x in [pr.get("name"), pr.get("street"), pr.get("city")] if x)
-                return {"lat": lat, "lon": lon, "matched": label or query}
+        for c in r.json().get("candidates", []):
+            lat, lon = c["location"]["y"], c["location"]["x"]
+            if c.get("score", 0) >= 80 and 30.3 < lat < 35.1 and -85.7 < lon < -80.8:
+                return {"lat": lat, "lon": lon, "matched": c.get("address") or query,
+                        "type": c.get("attributes", {}).get("Type")}
         return None
-    return cached("photon", {"q": query, "b": [round(bias[0], 3), round(bias[1], 3)]}, call)
+    return cached("esri-geocode", {"q": q, "b": [round(bias[0], 3), round(bias[1], 3)]}, call)
+
+
+photon_geocode = esri_geocode  # backwards-compatible name used by homebase.vendor
+
 NEIGHBORHOODS_FILE = DATA_DIR / "atlanta_neighborhoods.geojson"
 COUNCIL_FILE = DATA_DIR / "atlanta_council_districts.geojson"
 
@@ -131,10 +138,10 @@ def locate(place: str) -> Geo:
         lat, lon, _ = hood
         matched = hood[2].get("NAME")
     else:
-        for geocoder in (census_geocode, photon_geocode, nominatim_geocode):
+        for geocoder in (census_geocode, esri_geocode, nominatim_geocode):
             try:
-                hit = geocoder(_with_city(place) if geocoder is not photon_geocode else place)
-            except requests.RequestException:
+                hit = geocoder(_with_city(place) if geocoder is not esri_geocode else place)
+            except Exception:  # one geocoder being down must not stop the others
                 hit = None
             if hit:
                 lat, lon, matched = hit["lat"], hit["lon"], hit["matched"]

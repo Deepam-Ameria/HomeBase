@@ -3,6 +3,7 @@
     uv run streamlit run app/vendor_app.py
 """
 import html
+import os
 import sys
 import time
 from pathlib import Path
@@ -188,19 +189,23 @@ st.markdown(f"""<style>
 # ------------------------------------------------------------------ hero + search
 st.markdown('<div class="topbar"><div class="brand">Site Scout <b>ATL</b></div>'
             '<div class="chip">Claude + Tavily · live, cited web research</div></div>'
-            '<div class="hero">Should you open <span>right here?</span></div>'
-            '<div class="sub">Describe your business and the spot. In under a minute you get a cited verdict: '
-            'competitors and what their customers complain about, foot traffic, every transit option nearby, and risks.</div>',
+            '<div class="hero">Should your restaurant open <span>right here?</span></div>'
+            '<div class="sub">For restaurants, cafes, food trucks and bakeries across metro Atlanta. Tell us the food and the spot: '
+            'in about a minute you get a cited verdict on nearby food competitors and what their diners complain about, '
+            'foot traffic, every transit option, parking and risks.</div>',
             unsafe_allow_html=True)
 
 with st.form("scout", border=False):
     c1, c2 = st.columns([7, 1.4], vertical_alignment="bottom")
     question = c1.text_input("Your idea", key="q", label_visibility="collapsed",
-                             placeholder="e.g. A Mediterranean restaurant near Georgia Tech")
+                             placeholder="e.g. An Indian restaurant in Suwanee, or a taco truck near Georgia Tech")
     go = c2.form_submit_button("Scout this spot", type="primary", use_container_width=True)
-o1, o2 = st.columns([5, 2], vertical_alignment="center")
+o1, o2, o3 = st.columns([4, 1.7, 1.9], vertical_alignment="center")
 pick = o1.pills("Examples", list(EXAMPLES), selection_mode="single", key="pick", label_visibility="collapsed")
-deep = o2.toggle("Read reviews in depth", value=True, help="Slower, but quotes real customers from readable review pages.")
+deep = o2.toggle("Read reviews in depth", value=True, help="Slower, but quotes real diners from readable review pages.")
+replay = o3.toggle("Instant replay", value=st.query_params.get("replay") == "1",
+                   help="Off: every search runs live against the web. On: reuse results saved from earlier runs (backup for bad Wi-Fi).")
+os.environ["HOMEBASE_NO_CACHE"] = "0" if replay else "1"
 
 if "demo" in st.query_params and "report" not in st.session_state:  # ?demo=<example name or question>
     _d = st.query_params["demo"]
@@ -222,7 +227,7 @@ if run_q:
                           state="complete", expanded=False)
         except Exception as exc:
             status.update(label="Couldn't scout that spot", state="error")
-            st.error(f"{type(exc).__name__}: {exc}. Try a street address, landmark or Atlanta neighborhood.")
+            st.error(f"{type(exc).__name__}: {exc}. Try a street address, landmark, neighborhood or city in Georgia.")
 
 r = st.session_state.get("report")
 if not r:
@@ -230,6 +235,25 @@ if not r:
 
 v, geo, station = r["verdict"], r["geo"], r.get("nearest_station")
 has_geo = geo.get("lat") is not None
+approx = None  # set when we could not pin the exact spot and show the surrounding area instead
+if not has_geo:
+    from homebase.geo.locate import esri_geocode
+    hit = None
+    try:
+        hit = esri_geocode(r["query"]["place"])
+    except Exception:
+        pass
+    pins = [p for p in r["places"] if p["kind"] != "site"]
+    if hit:
+        geo = {**geo, "lat": hit["lat"], "lon": hit["lon"]}
+        approx = f"Showing the {hit.get('type', 'area').lower() if hit.get('type') else 'area'} around {hit['matched']}"
+    elif pins:
+        geo = {**geo, "lat": sum(p["lat"] for p in pins) / len(pins), "lon": sum(p["lon"] for p in pins) / len(pins)}
+        approx = "Exact spot not found; centered on the competitors we found"
+    else:
+        geo = {**geo, "lat": 33.749, "lon": -84.388}
+        approx = "Exact spot not found; showing Atlanta"
+    has_geo = True
 vc = VERDICT.get(v["rating"], "#94a3b8")
 where = f"{geo.get('neighborhood') or r['query']['place']}" + (f" · NPU-{geo['npu']}" if geo.get("npu") else "")
 
@@ -267,7 +291,7 @@ st.markdown('<div class="stats fade">' + "".join(
 
 
 def build_map() -> folium.Map:
-    m = folium.Map(location=[geo["lat"], geo["lon"]], zoom_start=15, tiles=None, control_scale=True,
+    m = folium.Map(location=[geo["lat"], geo["lon"]], zoom_start=13 if approx else 15, tiles=None, control_scale=True,
                    scrollWheelZoom=True)
     folium.TileLayer(BASEMAP.format(s=SHADE, p="Base"), attr="Tiles &copy; Esri · &copy; OpenStreetMap",
                      name="Clean map", max_zoom=19, max_native_zoom=16).add_to(m)
@@ -275,9 +299,10 @@ def build_map() -> folium.Map:
                      name="Detailed streets", max_zoom=19, show=False).add_to(m)
     folium.TileLayer(BASEMAP.format(s=SHADE, p="Reference"), attr="&copy; Esri", name="Street names",
                      overlay=True, show=True, max_zoom=19, max_native_zoom=16).add_to(m)
-    folium.Circle([geo["lat"], geo["lon"]], radius=805, color=T["accent"], weight=1.5, dash_array="6 8",
-                  fill=True, fill_opacity=0.04, tooltip="Half-mile walk").add_to(m)
-    if station:
+    folium.Circle([geo["lat"], geo["lon"]], radius=2400 if approx else 805, color=T["accent"], weight=1.5,
+                  dash_array="6 8", fill=True, fill_opacity=0.04,
+                  tooltip="Search area" if approx else "Half-mile walk").add_to(m)
+    if station and not approx:
         folium.PolyLine([[geo["lat"], geo["lon"]], [station["lat"], station["lon"]]], color="#3b82f6", weight=3,
                         dash_array="2 8", tooltip=f"{station['walk_min']} min walk to {station['name']}").add_to(m)
     groups = {}
@@ -298,7 +323,7 @@ def build_map() -> folium.Map:
                                                f'text-transform:uppercase;margin-top:2px">{label}</div>{note}</div>',
                                                max_width=260)).add_to(groups[p["kind"]])
     folium.CircleMarker([geo["lat"], geo["lon"]], radius=11, color="#fff", weight=3, fill=True,
-                        fill_color=T["accent"], fill_opacity=1, tooltip="Your spot").add_to(m)
+                        fill_color=T["accent"], fill_opacity=1, tooltip=approx or "Your spot").add_to(m)
     Fullscreen(position="topleft").add_to(m)
     return m
 
@@ -323,6 +348,8 @@ st.markdown('<div class="sec">The location</div>', unsafe_allow_html=True)
 mcol, tcol = st.columns([7, 3], gap="large")
 with mcol:
     if has_geo:
+        if approx:
+            st.caption(approx + ". Add a street address for walking distances.")
         components.html(build_map2().get_root().render(), height=560)
         kinds = sorted({p["kind"] for p in r["places"] if p["kind"] != "site"})
         st.markdown('<div class="legend"><span><i style="background:' + T["accent"] + '"></i>Your spot</span>' +
