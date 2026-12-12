@@ -207,7 +207,8 @@ def find_review_pages(competitors: list[Competitor], area: str, per_competitor: 
         urls = [c.source_url] if c.source_url and not any(d in c.source_url for d in UNREADABLE) else []
         try:
             res = search(f'"{c.name}" {area} reviews', max_results=5, exclude_domains=list(UNREADABLE))
-            urls += [r["url"] for r in res.get("results", []) if c.name.split()[0].lower() in
+            key = c.name.split(" - ")[0].strip().lower()  # "El Tesoro - West End" -> "el tesoro"
+            urls += [r["url"] for r in res.get("results", []) if key in
                      f"{r.get('title', '')} {r.get('content', '')}".lower()]
         except Exception:
             pass
