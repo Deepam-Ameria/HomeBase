@@ -353,8 +353,29 @@
     }
   ],
   "watch": {
-    "last_checked": "2026-12-12T14:16:16",
-    "changes": []
+    "last_checked": "2026-12-12T14:22:14",
+    "changes": [
+      {
+        "date": "2026-11-30",
+        "summary": "Mall West End Demolition: What One West End Plans | ATL Vibes & Views",
+        "source_url": "https://www.atlvibesandviews.com/stories/mall-west-end-demolition-begins-for-one-west-end"
+      },
+      {
+        "date": "2026-11-26",
+        "summary": "Atlanta's Mall West End demolished for a planned $450 million - TheGrio (2 sources)",
+        "source_url": "https://thegrio.com/2026/11/26/atlanta-mall-west-end-demolition-redevelopment"
+      },
+      {
+        "date": "2026-11-26",
+        "summary": "End of an era: Mall West End is being demolished for new development \u2013 WSB-TV Channel 2 - Atlanta",
+        "source_url": "https://www.wsbtv.com/news/local/atlanta/end-an-era-mall-west-end-is-being-demolished-new-development/63AYMYM5PJBFTDDMR7IYD5SYHI"
+      },
+      {
+        "date": "2026-11-18",
+        "summary": "DataBank Atlanta West End Campus: AI Data Center (2026)",
+        "source_url": "https://datacenterindex.ai/projects/databank-atlanta-west-end-campus-atl2-and-atl3"
+      }
+    ]
   },
   "sources": [
     {

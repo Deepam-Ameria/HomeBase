@@ -15,9 +15,10 @@ from typing import Callable, Optional
 
 from homebase.agents.claude import parse_question, write_briefing
 from homebase.geo.locate import census_geocode, locate
-from homebase.models.briefing import Briefing, Geo, Place, Query, Source
+from homebase.models.briefing import Briefing, Geo, Place, Query, Source, Watch
 from homebase.tavily.client import ATL_GOV_DOMAINS, ATL_NEWS_DOMAINS, search_many
 from homebase.voice import build_voice
+from homebase.watch import check_area
 
 CONCERN_QUERIES = {
     "groceries": "grocery store food desert",
@@ -83,6 +84,13 @@ def _collect_sources(llm) -> list[Source]:
     return list(seen.values())
 
 
+def _safe_watch(geo: Geo) -> Watch:
+    try:
+        return check_area(geo)
+    except Exception:  # watching is a bonus; never fail the briefing over it
+        return Watch(last_checked=datetime.now().isoformat(timespec="seconds"))
+
+
 def build_briefing(question: str, progress: Optional[Progress] = None) -> Briefing:
     say = progress or (lambda msg: None)
 
@@ -93,7 +101,10 @@ def build_briefing(question: str, progress: Optional[Progress] = None) -> Briefi
     geo = locate(parsed.place)
 
     say("Searching city sources and local news…")
-    results = search_many(plan_queries(geo, parsed.concerns))
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        watch_future = pool.submit(_safe_watch, geo)
+        results = search_many(plan_queries(geo, parsed.concerns))
+        watch = watch_future.result()
 
     say(f"Reading {len(results)} sources and writing your briefing…")
     llm = write_briefing(question, geo, parsed, results)
@@ -115,6 +126,6 @@ def build_briefing(question: str, progress: Optional[Progress] = None) -> Briefi
         gaps=llm.gaps,
         voice=voice,
         places=places,
-        watch={"last_checked": datetime.now().isoformat(timespec="seconds"), "changes": []},
+        watch=watch,
         sources=sources,
     )

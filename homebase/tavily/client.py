@@ -38,6 +38,12 @@ def search(query: str, **kwargs: Any) -> dict:
     return cached("search", {"q": query, **params}, lambda: client().search(query=query, **params))
 
 
+def search_fresh(query: str, **kwargs: Any) -> dict:
+    """Uncached search, for monitoring (a cached result would never show anything new)."""
+    params = {"max_results": 8, "search_depth": "advanced", "include_published_date": True, **kwargs}
+    return client().search(query=query, **params)
+
+
 def extract(urls: list[str], query: Optional[str] = None, **kwargs: Any) -> dict:
     params = {"extract_depth": "basic", **kwargs}
     if query:

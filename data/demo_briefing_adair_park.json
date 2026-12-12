@@ -1,0 +1,338 @@
+{
+  "query": {
+    "question": "I'm a senior thinking of buying a house in Adair Park. I need healthcare and a pharmacy nearby. What should I know?",
+    "address": "Adair Park",
+    "situation": [
+      "senior",
+      "buying a house"
+    ]
+  },
+  "geo": {
+    "lat": 33.73195807016717,
+    "lon": -84.41089161899052,
+    "city": "Atlanta",
+    "neighborhood": "Adair Park",
+    "npu": "V",
+    "council_district": "12",
+    "matched_address": "Adair Park"
+  },
+  "short_version": {
+    "text": "Adair Park has a major hospital campus planned at The MET Atlanta, but no groundbreaking date has been specified, and none of the results confirm a pharmacy inside the neighborhood. A proposed data center near the West End MARTA station is on hold after opposition. A new MARTA infill station near Adair Park is being studied.",
+    "highlights": [
+      "major hospital campus planned at The MET Atlanta",
+      "no groundbreaking date has been specified",
+      "none of the results confirm a pharmacy",
+      "data center near the West End MARTA station is on hold"
+    ],
+    "source_count": 11
+  },
+  "timeline": [
+    {
+      "date": "2026-04-13",
+      "status": "decided",
+      "title": "NPU-V votes against data center zoning change",
+      "summary": "NPU-V voted 105-87 to recommend against a zoning change that would allow a proposed $500 million data center in Adair Park near the West End MARTA station.",
+      "source_url": "https://civicatlanta.org/blog/2026-04-19-npu-v-apab-oppose-adair-park-data-center-exemption",
+      "source_title": "NPU V, APAB oppose Adair Park data center exemption"
+    },
+    {
+      "date": "2026-07-01",
+      "status": "decided",
+      "title": "Council Zoning Committee tables data center legislation",
+      "summary": "The Zoning Committee voted 6-1 to table legislation that would allow Digital Realty to build the $500 million data center. The developer says it is still working to build support.",
+      "source_url": "https://www.ajc.com/business/2026/07/atlanta-data-center-tabled-but-developer-remains-committed-to-vision",
+      "source_title": "$500M data center in Adair Park tabled as Digital Realty looks to build support"
+    },
+    {
+      "date": "2026-07-10",
+      "status": "decided",
+      "title": "Zoning Review Board votes against data center",
+      "summary": "The Atlanta Zoning Review Board voted against the proposed data center, according to a July 10, 2026 post.",
+      "source_url": "https://www.instagram.com/reel/DanxTG2IHfu",
+      "source_title": "Steven Dingle on Instagram"
+    },
+    {
+      "date": "2026-08-10",
+      "status": "planned",
+      "title": "Zoning Committee follow-up vote scheduled",
+      "summary": "A follow-up Zoning Committee vote on the West End data center exemption was scheduled for Aug. 10. The outcome is not in the available results.",
+      "source_url": "https://atlpresscollective.com/2026/08/05/atlantans-continue-to-organize-ahead-of-zoning-committee-vote-on-west-end-data-center",
+      "source_title": "West End data center committee vote expected Monday"
+    },
+    {
+      "date": "2026-11-30",
+      "status": "upcoming",
+      "title": "Public feedback closes on Murphy Crossing MARTA station concepts",
+      "summary": "Beltline officials are weighing five concepts for an infill MARTA station near Adair Park. Public feedback is open through November 30.",
+      "source_url": "https://wisevoter.com/world/us/ga/atlanta/2026/11/06/atlanta-beltline-murphy-crossing-marta-station-study",
+      "source_title": "Atlanta Studies New Beltline MARTA Station Near Adair Park | Wisevoter"
+    },
+    {
+      "date": null,
+      "status": "planned",
+      "title": "Morehouse/Atrium hospital campus announced for The MET",
+      "summary": "A $700M+ campus on Metropolitan Parkway would start with 50 beds and could grow past 700. It would include primary, urgent and specialty care. No groundbreaking outlook has been specified.",
+      "source_url": "https://atlanta.urbanize.city/post/atrium-health-morehouse-700m-hospital-southwest-atl-fresh-images",
+      "source_title": "Fresh images: $700M+ hospital complex bound for Southwest Atlanta | Urbanize Atlanta"
+    }
+  ],
+  "gaps": [
+    {
+      "category": "healthcare",
+      "label": "Hospital planned but no groundbreaking date",
+      "description": "Morehouse School of Medicine and Atrium Health plan a $700M+ campus at The MET Atlanta in Adair Park. No groundbreaking outlook has been specified, so nearby care is not yet available.",
+      "relevant_because": "As a senior buyer, you need to know whether nearby care will exist when you move in.",
+      "city_status": "in_progress",
+      "city_action": "City and county officials joined the announcement and release of visuals; no construction timeline given.",
+      "orgs": [
+        {
+          "name": "Morehouse School of Medicine",
+          "type": "nonprofit",
+          "contact": null,
+          "url": null
+        },
+        {
+          "name": "Atrium Health",
+          "type": "nonprofit",
+          "contact": null,
+          "url": null
+        }
+      ],
+      "user_action": "Ask the City Council District 12 office for the hospital's expected timeline, and identify your current nearest clinic before buying.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Fresh images: $700M+ hospital complex bound for Southwest Atlanta | Urbanize Atlanta",
+          "url": "https://atlanta.urbanize.city/post/atrium-health-morehouse-700m-hospital-southwest-atl-fresh-images",
+          "quote": "No outlook on groundbreaking has been specified."
+        },
+        {
+          "title": "City of Atlanta on Threads",
+          "url": "https://www.threads.com/@cityofatlantaga/post/DaA5J6MlPvh/atlanta-join-us-in-celebrating-a-major-investment-in-childrens-health-and-the?hl=en",
+          "quote": "Morehouse School of Medicine and Atrium Health have announced plans for a new health care campus at the Met Atlanta in Adair Park."
+        },
+        {
+          "title": "Nicole Chase on Instagram",
+          "url": "https://www.instagram.com/reel/DdCvOiKPV1I",
+          "quote": "The initial hospital is planned for 50 beds"
+        }
+      ]
+    },
+    {
+      "category": "pharmacy",
+      "label": "No pharmacy confirmed in Adair Park",
+      "description": "The results do not confirm a pharmacy inside Adair Park. A Total Food and Pharmacy in West End is mentioned only in passing, so verify location, hours and delivery directly.",
+      "relevant_because": "You need regular access to a pharmacy and the results do not show one in the neighborhood.",
+      "city_status": "not_planned",
+      "city_action": null,
+      "orgs": [],
+      "user_action": "Check the distance and hours of the nearest pharmacy (for example in West End) and ask about prescription delivery before making an offer.",
+      "confidence": "weak",
+      "sources": [
+        {
+          "title": "Give Back This Season! The Atlanta Teen Leaders Academy - Facebook",
+          "url": "https://www.facebook.com/AtlantaDPR/posts/give-back-this-season-the-atlanta-teen-leaders-academy-is-giving-back-to-the-com/1548854537265893",
+          "quote": "Total Food and Pharmacy + West End and 28 others."
+        }
+      ]
+    },
+    {
+      "category": "transit",
+      "label": "New MARTA station near Adair Park still at concept stage",
+      "description": "Beltline planners are weighing five concepts for a Murphy Crossing infill MARTA station where Adair Park, West End and Oakland City meet. Nothing is funded or scheduled for construction in the results.",
+      "relevant_because": "Easier transit access can matter for reaching medical appointments without driving.",
+      "city_status": "in_progress",
+      "city_action": "Atlanta Beltline is studying five station concepts and collecting public feedback through Nov 30.",
+      "orgs": [
+        {
+          "name": "Atlanta Beltline",
+          "type": "agency",
+          "contact": null,
+          "url": "https://beltline.org"
+        },
+        {
+          "name": "MARTA",
+          "type": "agency",
+          "contact": null,
+          "url": "https://itsmarta.com"
+        }
+      ],
+      "user_action": "Submit feedback on the Murphy Crossing station concepts before Nov 30, or raise it at an NPU-V meeting.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Atlanta Studies New Beltline MARTA Station Near Adair Park | Wisevoter",
+          "url": "https://wisevoter.com/world/us/ga/atlanta/2026/11/06/atlanta-beltline-murphy-crossing-marta-station-study",
+          "quote": "Atlanta Beltline officials are weighing five concepts for an infill MARTA station near Adair Park, with public feedback open through November 30."
+        },
+        {
+          "title": "Beltline reveals 5 options for connecting trail, transit to MARTA rail | Urbanize Atlanta",
+          "url": "https://atlanta.urbanize.city/post/marta-infill-station-beltline-murphy-crossing-reveals-5-options-connecting-trail-transit-rail",
+          "quote": null
+        }
+      ]
+    },
+    {
+      "category": "development",
+      "label": "Contested data center proposal near West End MARTA",
+      "description": "Digital Realty's proposed 282,000 sq ft data center at 713 Ralph David Abernathy Blvd is on hold amid a zoning fight. NPU-V and the Zoning Review Board opposed it, and the council committee tabled it.",
+      "relevant_because": "An industrial use near the station could shape the character of the area you would live in.",
+      "city_status": "in_progress",
+      "city_action": "Council Zoning Committee voted 6-1 to table the legislation; a follow-up vote was set for Aug. 10.",
+      "orgs": [
+        {
+          "name": "NPU-V",
+          "type": "council",
+          "contact": null,
+          "url": null
+        }
+      ],
+      "user_action": "Attend an NPU-V meeting or contact the District 12 council office to follow the data center decision.",
+      "confidence": "confirmed",
+      "sources": [
+        {
+          "title": "Digital Realty Adair Park Data Center Placed on Hold | Groundbreak Atlanta",
+          "url": "https://www.groundbreak.city/atlanta/digital-realty-west-end-data-center-on-hold-adair-park",
+          "quote": "has been placed on hold, moving from proposed to on-hold status amid an ongoing zoning fight."
+        },
+        {
+          "title": "$500M data center in Adair Park tabled as Digital Realty looks to build support",
+          "url": "https://www.ajc.com/business/2026/07/atlanta-data-center-tabled-but-developer-remains-committed-to-vision",
+          "quote": "The council's Zoning Committee voted 6-1 on Monday to table legislation"
+        }
+      ]
+    }
+  ],
+  "voice": {
+    "council_member": {
+      "name": "Antonio Lewis",
+      "district": "District 12",
+      "contact": null,
+      "url": "https://citycouncil.atlantaga.gov/council-members"
+    },
+    "npu": {
+      "name": "NPU-V",
+      "meets": "2nd Monday 7pm per NPU-V Facebook",
+      "url": "https://www.atlantaga.gov/government/departments/city-planning/neighborhood-planning-units/neighborhood-and-npu-contacts"
+    },
+    "meetings": [
+      {
+        "title": "NPU-V monthly meeting",
+        "date": "2026-12-14",
+        "url": "https://www.atlantaga.gov/government/departments/city-planning/neighborhood-planning-units/neighborhood-and-npu-contacts"
+      },
+      {
+        "title": "City Council Zoning Committee",
+        "date": null,
+        "url": "https://citycouncil.atlantaga.gov/"
+      }
+    ],
+    "associations": [
+      {
+        "name": "Adair Park Today",
+        "type": "association",
+        "contact": "Meets first Tuesday of the month at 7 p.m., 967 Dewey St.",
+        "url": "http://adairpark.com/"
+      },
+      {
+        "name": "NPU-V",
+        "type": "council",
+        "contact": null,
+        "url": "https://citycouncil.atlantaga.gov/other/neighborhood-planning-unit"
+      },
+      {
+        "name": "Atlanta Beltline",
+        "type": "agency",
+        "contact": null,
+        "url": "https://beltline.org"
+      },
+      {
+        "name": "MARTA",
+        "type": "agency",
+        "contact": null,
+        "url": "https://itsmarta.com"
+      }
+    ]
+  },
+  "places": [
+    {
+      "name": "Your search: Adair Park",
+      "kind": "home",
+      "lat": 33.73195807016717,
+      "lon": -84.41089161899052
+    },
+    {
+      "name": "Proposed Digital Realty data center site",
+      "kind": "development",
+      "lat": 33.738287298291,
+      "lon": -84.412977928176
+    },
+    {
+      "name": "Adair Park Today meeting location",
+      "kind": "other",
+      "lat": 33.728547688348,
+      "lon": -84.4070464707
+    }
+  ],
+  "watch": {
+    "last_checked": "2026-12-12T14:22:14",
+    "changes": []
+  },
+  "sources": [
+    {
+      "title": "Fresh images: $700M+ hospital complex bound for Southwest Atlanta | Urbanize Atlanta",
+      "url": "https://atlanta.urbanize.city/post/atrium-health-morehouse-700m-hospital-southwest-atl-fresh-images",
+      "quote": null
+    },
+    {
+      "title": "City of Atlanta on Threads",
+      "url": "https://www.threads.com/@cityofatlantaga/post/DaA5J6MlPvh/atlanta-join-us-in-celebrating-a-major-investment-in-childrens-health-and-the?hl=en",
+      "quote": null
+    },
+    {
+      "title": "Nicole Chase on Instagram",
+      "url": "https://www.instagram.com/reel/DdCvOiKPV1I",
+      "quote": null
+    },
+    {
+      "title": "Give Back This Season! The Atlanta Teen Leaders Academy - Facebook",
+      "url": "https://www.facebook.com/AtlantaDPR/posts/give-back-this-season-the-atlanta-teen-leaders-academy-is-giving-back-to-the-com/1548854537265893",
+      "quote": null
+    },
+    {
+      "title": "Atlanta Studies New Beltline MARTA Station Near Adair Park | Wisevoter",
+      "url": "https://wisevoter.com/world/us/ga/atlanta/2026/11/06/atlanta-beltline-murphy-crossing-marta-station-study",
+      "quote": null
+    },
+    {
+      "title": "Beltline reveals 5 options for connecting trail, transit to MARTA rail | Urbanize Atlanta",
+      "url": "https://atlanta.urbanize.city/post/marta-infill-station-beltline-murphy-crossing-reveals-5-options-connecting-trail-transit-rail",
+      "quote": null
+    },
+    {
+      "title": "Digital Realty Adair Park Data Center Placed on Hold | Groundbreak Atlanta",
+      "url": "https://www.groundbreak.city/atlanta/digital-realty-west-end-data-center-on-hold-adair-park",
+      "quote": null
+    },
+    {
+      "title": "$500M data center in Adair Park tabled as Digital Realty looks to build support",
+      "url": "https://www.ajc.com/business/2026/07/atlanta-data-center-tabled-but-developer-remains-committed-to-vision",
+      "quote": null
+    },
+    {
+      "title": "NPU V, APAB oppose Adair Park data center exemption",
+      "url": "https://civicatlanta.org/blog/2026-04-19-npu-v-apab-oppose-adair-park-data-center-exemption",
+      "quote": null
+    },
+    {
+      "title": "Steven Dingle on Instagram",
+      "url": "https://www.instagram.com/reel/DanxTG2IHfu",
+      "quote": null
+    },
+    {
+      "title": "West End data center committee vote expected Monday",
+      "url": "https://atlpresscollective.com/2026/08/05/atlantans-continue-to-organize-ahead-of-zoning-committee-vote-on-west-end-data-center",
+      "quote": null
+    }
+  ]
+}
