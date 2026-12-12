@@ -184,6 +184,13 @@ st.markdown(f"""<style>
 .comp ul {{ margin: 6px 0 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.55; }}
 .lbl {{ font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: 10px; }}
 .noreviews {{ opacity: .62; }}
+div[data-baseweb="input"] > div, div[data-baseweb="input"] input, div[data-baseweb="base-input"], div[data-baseweb="base-input"] input {{ background: transparent !important; background-color: transparent !important; color: inherit !important; }}
+div[data-baseweb="input"] {{ background: {T['glass_strong']} !important; }}
+div[data-testid="stPopover"] button {{ justify-content: flex-start !important; text-align: left; min-height: 52px; border-radius: 14px !important;
+  background: {T['glass']} !important; backdrop-filter: blur(14px); border: 1px solid {T['line']} !important; }}
+div[data-testid="stPopover"] button:hover {{ border-color: {T['accent']} !important; box-shadow: {T['shadow']}; transform: translateY(-1px); }}
+div[data-testid="stPopoverBody"] {{ background: {T['glass_strong']} !important; backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid {T['line']} !important; border-radius: 16px !important; min-width: 380px; max-width: 520px; }}
 .oppgrid {{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }}
 .oppc {{ border: 1px solid {T['line']}; border-radius: 14px; padding: 12px 14px; background: color-mix(in srgb, {T['accent']} 7%, transparent); }}
 .oppc .ot {{ font-weight: 700; font-size: 15px; color: {T['accent']}; }}
@@ -367,6 +374,19 @@ def build_map() -> folium.Map:
     folium.CircleMarker([geo["lat"], geo["lon"]], radius=11, color="#fff", weight=3, fill=True,
                         fill_color=T["accent"], fill_opacity=1, tooltip=approx or "Your spot").add_to(m)
     Fullscreen(position="topleft").add_to(m)
+    if dark:
+        m.get_root().header.add_child(folium.Element("""<style>
+          .leaflet-control-layers, .leaflet-bar a, .leaflet-popup-content-wrapper, .leaflet-popup-tip,
+          .leaflet-control-attribution, .leaflet-control-scale-line {
+            background: rgba(22,24,34,.92) !important; color: #e6e8f0 !important; border-color: rgba(255,255,255,.15) !important; }
+          .leaflet-control-attribution a, .leaflet-popup-content a { color: #8b9dff !important; }
+          .leaflet-popup-content div { color: #c9ccd6 !important; }
+          .leaflet-bar a:hover { background: rgba(40,44,60,.95) !important; }
+          .leaflet-control-fullscreen a, .leaflet-control-fullscreen-button { filter: invert(1) hue-rotate(180deg); background-color: #e6e8f0 !important; }
+        </style>"""))
+    else:
+        m.get_root().header.add_child(folium.Element(
+            "<style>.leaflet-control-layers{border-radius:12px!important;box-shadow:0 6px 20px rgba(40,50,90,.12)!important}</style>"))
     return m
 
 
@@ -393,7 +413,7 @@ with mcol:
         if approx:
             st.caption(approx + ". Add a street address for walking distances.")
         components.html(build_map2().get_root().render(), height=560)
-        kinds = sorted({p["kind"] for p in r["places"] if p["kind"] != "site"})
+        kinds = sorted({p["kind"] for p in r["places"] if p["kind"] not in ("site", "housing", "competitor")} | {"competitor"})
         st.markdown('<div class="legend"><span><i style="background:' + T["accent"] + '"></i>Your spot</span>' +
                     "".join(f'<span><i style="background:{KIND.get(k, KIND["other"])[1]}"></i>{KIND.get(k, KIND["other"])[0]}</span>'
                             for k in kinds) + '<span><i style="background:#3b82f6"></i>Transit stops</span>'
@@ -414,48 +434,57 @@ with tcol:
                 + "".join(rows) + f'<div class="muted" style="margin-top:12px">{tsum["bus_10min"]} bus stops within a '
                 '10-minute walk. Transit stops from OpenStreetMap.</div></div>', unsafe_allow_html=True)
 
-# ------------------------------------------------------------------ site factors (3 across)
-st.markdown('<div class="sec">Site factors</div>', unsafe_allow_html=True)
-factors = r["factors"]
-for row in range(0, len(factors), 3):
-    cols = st.columns(3, gap="medium")
-    for col, f in zip(cols, factors[row:row + 3]):
-        c, word = SIG.get(f["signal"], SIG["unknown"])
-        links = "".join(f'<a class="src" href="{e(s_["url"], quote=True)}" target="_blank">{e((s_.get("title") or "source")[:30])}</a>'
-                        for s_ in f["sources"][:2])
-        col.markdown(f'<div class="glass factor fade"><div class="top"><span class="t">{e(f["label"])}</span>'
-                     f'<span class="pill" style="--c:{c}">{word}</span></div>'
-                     f'<div style="font-size:14.5px;line-height:1.55">{e(f["finding"])}</div>'
-                     f'<div style="margin-top:10px">{links}</div></div>', unsafe_allow_html=True)
-    st.write("")
-
-# ------------------------------------------------------------------ competitors (2 across, reviewed first)
-st.markdown(f'<div class="sec">Competitors · {len(comps)}</div>', unsafe_allow_html=True)
+# ------------------------------------------------------------------ site factors + competitors as chips (click for details)
+SIG_MD = {"good": "green", "ok": "orange", "concern": "red", "unknown": "gray"}
 
 
-def comp_card(c) -> str:
-    signal = not comp_key(c)[0]
-    rating = (f'{c["rating"]}<small> stars</small>' if c.get("rating") else '<small>no rating found</small>')
-    count = f'<div class="muted" style="text-align:right">{c["review_count"]:,} reviews</div>' if c.get("review_count") else ""
-    likes = "".join(f"<li>{e(x)}</li>" for x in c.get("praised", [])[:3])
-    gripes = "".join(f"<li>{e(x)}</li>" for x in c.get("complaints", [])[:3])
-    quote = f'<div class="quote">"{e(c["review_quotes"][0])}"</div>' if c.get("review_quotes") else ""
-    refs = [u for u in ([c.get("source_url")] + c.get("review_sources", [])) if u]
-    links = "".join(f'<a class="src" href="{e(u, quote=True)}" target="_blank">Source {i + 1}</a>' for i, u in enumerate(dict.fromkeys(refs)))
-    links = (f'<a class="src" style="font-weight:700" href="{google_link(c["name"], area_name)}" target="_blank">Open in Google Maps</a>' + links +
-             ('' if c["name"] in X["comp_pins"] else '<span class="muted">· not on map</span>'))
-    body = ((f'<div class="lbl" style="color:#22c55e">Customers like</div><ul>{likes}</ul>' if likes else "") +
-            (f'<div class="lbl" style="color:#ef4444">Customers complain about</div><ul>{gripes}</ul>' if gripes else "") +
-            quote) or '<div class="muted" style="margin-top:8px">No public reviews found.</div>'
-    return (f'<div class="glass comp fade {"" if signal else "noreviews"}"><div class="h"><span class="nm">{e(c["name"])}</span>'
-            f'<div><div class="rt">{rating}</div>{count}</div></div>{body}<div style="margin-top:10px">{links}</div></div>')
+def chip_row(items, per_row):
+    for row in range(0, len(items), per_row):
+        yield st.columns(per_row, gap="small"), items[row:row + per_row]
 
 
-for row in range(0, len(comps), 2):
-    cols = st.columns(2, gap="medium")
-    for col, c in zip(cols, comps[row:row + 2]):
-        col.markdown(comp_card(c), unsafe_allow_html=True)
-    st.write("")
+st.markdown('<div class="sec">Site factors · click any for details</div>', unsafe_allow_html=True)
+for cols, chunk in chip_row(r["factors"], 3):
+    for col, f in zip(cols, chunk):
+        _, word = SIG.get(f["signal"], SIG["unknown"])
+        colr = SIG_MD.get(f["signal"], "gray")
+        with col.popover(f":{colr}[●]  **{f['label']}**  ·  :{colr}[{word}]", use_container_width=True):
+            st.markdown(f"#### {f['label']}")
+            st.markdown(f":{colr}-badge[{word}]")
+            st.markdown(f["finding"])
+            if f.get("details"):
+                st.markdown("\n".join(f"- {d}" for d in f["details"]))
+            if f.get("sources"):
+                st.markdown("**Sources**  \n" + "  \n".join(f"[{s_.get('title') or s_['url']}]({s_['url']})" for s_ in f["sources"][:4]))
+
+st.markdown(f'<div class="sec">Competitors · {len(comps)} · click any for details</div>', unsafe_allow_html=True)
+for cols, chunk in chip_row(comps, 3):
+    for col, c in zip(cols, chunk):
+        has = not comp_key(c)[0]
+        rating = f"{c['rating']} stars" if c.get("rating") else "no rating"
+        label = f":orange[●]  **{c['name']}**  ·  {rating}" if has else f":gray[○]  {c['name']}  ·  no reviews"
+        with col.popover(label, use_container_width=True):
+            st.markdown(f"#### {c['name']}")
+            meta = [rating] + ([f"{c['review_count']:,} reviews"] if c.get("review_count") else [])
+            loc = X["comp_pins"].get(c["name"])
+            if loc:
+                tv = travel(geo["lat"], geo["lon"], loc["lat"], loc["lon"])
+                meta.append(f"{tv['miles']} mi away · ~{tv['drive_min']} min drive")
+            else:
+                meta.append("not on map")
+            st.caption(" · ".join(meta))
+            if c.get("praised"):
+                st.markdown("**:green[Diners like]**\n" + "\n".join(f"- {x}" for x in c["praised"][:4]))
+            if c.get("complaints"):
+                st.markdown("**:red[Diners complain about]**\n" + "\n".join(f"- {x}" for x in c["complaints"][:4]))
+            for q in c.get("review_quotes", [])[:2]:
+                st.markdown(f'> "{q}"')
+            if not has:
+                st.caption("No public reviews found.")
+            st.link_button("Open in Google Maps", google_link(c["name"], area_name), use_container_width=True)
+            refs = [u for u in ([c.get("source_url")] + c.get("review_sources", [])) if u]
+            if refs:
+                st.markdown("  ".join(f"[Source {i + 1}]({u})" for i, u in enumerate(dict.fromkeys(refs))))
 
 # ------------------------------------------------------------------ opportunities + next steps side by side
 st.markdown('<div class="sec">The opportunity</div>', unsafe_allow_html=True)
@@ -468,7 +497,10 @@ b.markdown('<div class="glass fade" style="height:100%"><div class="eyebrow" sty
            "</div>", unsafe_allow_html=True)
 
 rc = r.get("recent_changes") or {}
-changes = rc.get("changes") or []
+from homebase.tavily.client import ATL_NEWS_DOMAINS, ATL_GOV_DOMAINS  # noqa: E402
+_ATL_HINTS = tuple(ATL_NEWS_DOMAINS + ATL_GOV_DOMAINS) + ("atlanta", "atl", "georgia", "gwinnett", "fulton", "dekalb", "cobb")
+changes = [c for c in (rc.get("changes") or [])  # drop same-named places in other cities (e.g. Boston's West End)
+           if any(h in f'{c.get("source_url") or ""} {c.get("summary") or ""}'.lower() for h in _ATL_HINTS)]
 st.markdown(f'<div class="sec">What changed nearby · last 30 days</div>', unsafe_allow_html=True)
 if changes:
     st.markdown('<div class="glass fade">' + "".join(
