@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Optional
@@ -20,6 +21,33 @@ from homebase.models.briefing import Geo
 
 CENSUS_URL = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
+PHOTON_URL = "https://photon.komoot.io/api/"
+ATL_CENTER = (33.749, -84.388)
+_FILLER = re.compile(r"^(near|around|by|close to|next to|in|at|off of|off|the area (near|around))\s+", re.I)
+
+
+def clean_place(place: str) -> str:
+    """'near Georgia Tech' -> 'Georgia Tech' (geocoders choke on the filler words)."""
+    return _FILLER.sub("", (place or "").strip()).strip(" ,.")
+
+
+def photon_geocode(query: str, bias: tuple[float, float] = ATL_CENTER) -> Optional[dict]:
+    """OpenStreetMap-based geocoder that understands landmarks and business names. Free, no key.
+
+    Results are biased toward `bias` and must fall inside metro Atlanta.
+    """
+    def call():
+        r = requests.get(PHOTON_URL, params={"q": query, "lat": bias[0], "lon": bias[1], "limit": 5},
+                         headers={"User-Agent": USER_AGENT}, timeout=15)
+        r.raise_for_status()
+        for f in r.json().get("features", []):
+            lon, lat = f["geometry"]["coordinates"]
+            if 33.4 < lat < 34.2 and -84.8 < lon < -84.0:
+                pr = f.get("properties", {})
+                label = ", ".join(x for x in [pr.get("name"), pr.get("street"), pr.get("city")] if x)
+                return {"lat": lat, "lon": lon, "matched": label or query}
+        return None
+    return cached("photon", {"q": query, "b": [round(bias[0], 3), round(bias[1], 3)]}, call)
 NEIGHBORHOODS_FILE = DATA_DIR / "atlanta_neighborhoods.geojson"
 COUNCIL_FILE = DATA_DIR / "atlanta_council_districts.geojson"
 
@@ -97,14 +125,15 @@ def locate(place: str) -> Geo:
     lat = lon = None
     matched = None
 
+    place = clean_place(place) or place
     hood = neighborhood_centroid(place)
     if hood:
         lat, lon, _ = hood
         matched = hood[2].get("NAME")
     else:
-        for geocoder in (census_geocode, nominatim_geocode):
+        for geocoder in (census_geocode, photon_geocode, nominatim_geocode):
             try:
-                hit = geocoder(_with_city(place))
+                hit = geocoder(_with_city(place) if geocoder is not photon_geocode else place)
             except requests.RequestException:
                 hit = None
             if hit:

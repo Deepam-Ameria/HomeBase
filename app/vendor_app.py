@@ -155,22 +155,55 @@ iframe {{ border-radius: 18px; }}
 </div>
 """, unsafe_allow_html=True)
 
+# ------------------------------------------------------------------ layout additions (investor view)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from transit import nearby_transit, summarize  # noqa: E402
+
+st.markdown(f"""<style>
+.blob {{ opacity: .75; }} .grid {{ opacity: .55; }}
+.topbar {{ display:flex; justify-content:space-between; align-items:center; margin-bottom: 26px; }}
+.brand {{ font-weight: 800; font-size: 18px; letter-spacing: -.02em; }}
+.brand b {{ background: linear-gradient(90deg, {T['accent']}, {T['accent2']}); -webkit-background-clip: text; color: transparent; }}
+.chip {{ font-size: 12px; color: {T['muted']}; border: 1px solid {T['line']}; border-radius: 999px; padding: 5px 12px;
+         background: {T['glass']}; backdrop-filter: blur(10px); }}
+.sec {{ font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: {T['muted']};
+        margin: 34px 0 12px; display:flex; align-items:center; gap:12px; }}
+.sec::after {{ content:''; flex:1; height:1px; background: {T['line']}; }}
+.tr {{ display:flex; justify-content:space-between; align-items:center; padding: 11px 0; border-bottom: 1px solid {T['line']}; }}
+.tr:last-child {{ border-bottom: 0; }}
+.tr .m {{ font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }}
+.tr .n {{ font-weight: 600; font-size: 15px; }}
+.tr .w {{ font-weight: 750; font-size: 20px; letter-spacing: -.02em; text-align:right; }}
+.tr .w small {{ display:block; font-size: 11px; font-weight: 500; color: {T['muted']}; letter-spacing: 0; }}
+.comp {{ height: 100%; }}
+.comp .h {{ display:flex; justify-content:space-between; align-items:baseline; gap: 10px; }}
+.comp .nm {{ font-weight: 700; font-size: 16.5px; }}
+.comp .rt {{ font-weight: 750; font-size: 18px; white-space: nowrap; }}
+.comp .rt small {{ font-size: 11.5px; font-weight: 500; color: {T['muted']}; }}
+.comp ul {{ margin: 6px 0 0 0; padding-left: 18px; font-size: 13.5px; line-height: 1.55; }}
+.lbl {{ font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-top: 10px; }}
+.noreviews {{ opacity: .62; }}
+</style>""", unsafe_allow_html=True)
+
 # ------------------------------------------------------------------ hero + search
-st.markdown('<div class="eyebrow">Site Scout ATL · Main Street</div>'
+st.markdown('<div class="topbar"><div class="brand">Site Scout <b>ATL</b></div>'
+            '<div class="chip">Claude + Tavily · live, cited web research</div></div>'
             '<div class="hero">Should you open <span>right here?</span></div>'
-            '<div class="sub">Describe your business and the spot. We read competitors\' reviews, foot traffic, transit, '
-            'parking and local news, and give you a cited verdict in under a minute.</div>', unsafe_allow_html=True)
+            '<div class="sub">Describe your business and the spot. In under a minute you get a cited verdict: '
+            'competitors and what their customers complain about, foot traffic, every transit option nearby, and risks.</div>',
+            unsafe_allow_html=True)
 
 with st.form("scout", border=False):
-    c1, c2 = st.columns([6, 1.2], vertical_alignment="bottom")
+    c1, c2 = st.columns([7, 1.4], vertical_alignment="bottom")
     question = c1.text_input("Your idea", key="q", label_visibility="collapsed",
-                             placeholder="e.g. A late-night taco truck near Georgia Tech")
+                             placeholder="e.g. A Mediterranean restaurant near Georgia Tech")
     go = c2.form_submit_button("Scout this spot", type="primary", use_container_width=True)
-o1, o2 = st.columns([4, 2], vertical_alignment="center")
+o1, o2 = st.columns([5, 2], vertical_alignment="center")
 pick = o1.pills("Examples", list(EXAMPLES), selection_mode="single", key="pick", label_visibility="collapsed")
 deep = o2.toggle("Read reviews in depth", value=True, help="Slower, but quotes real customers from readable review pages.")
 
-run_q = question.strip() if go and question.strip() else (EXAMPLES[pick] if pick and pick != st.session_state.get("last_pick") else None)
+run_q = question.strip() if go and question.strip() else (
+    EXAMPLES[pick] if pick and pick != st.session_state.get("last_pick") else None)
 if pick:
     st.session_state.last_pick = pick
 if run_q:
@@ -184,33 +217,50 @@ if run_q:
                           state="complete", expanded=False)
         except Exception as exc:
             status.update(label="Couldn't scout that spot", state="error")
-            st.error(f"{type(exc).__name__}: {exc}. Try a street address or an Atlanta neighborhood name.")
+            st.error(f"{type(exc).__name__}: {exc}. Try a street address, landmark or Atlanta neighborhood.")
 
 r = st.session_state.get("report")
 if not r:
     st.stop()
 
-# ------------------------------------------------------------------ verdict + stats
 v, geo, station = r["verdict"], r["geo"], r.get("nearest_station")
+has_geo = geo.get("lat") is not None
 vc = VERDICT.get(v["rating"], "#94a3b8")
 where = f"{geo.get('neighborhood') or r['query']['place']}" + (f" · NPU-{geo['npu']}" if geo.get("npu") else "")
-st.markdown(f'<div class="glass verdict fade" style="--vc:{vc}">'
+
+# transit: every mode from OpenStreetMap; MARTA rail list as fallback
+stops = nearby_transit(geo["lat"], geo["lon"], 1600) if has_geo else []
+tsum = summarize(stops)
+if "Rail" not in tsum["nearest"] and station:
+    tsum["nearest"]["Rail"] = {"mode": "Rail", "name": station["name"], "routes": "MARTA", "lat": station["lat"],
+                               "lon": station["lon"], "miles": station["distance_mi"], "walk_min": station["walk_min"]}
+best = min(tsum["nearest"].values(), key=lambda s: s["walk_min"]) if tsum["nearest"] else None
+
+# competitors: ones with real review signal first, no-review ones last
+def comp_key(c):
+    signal = bool(c.get("rating") or c.get("review_count") or c.get("review_quotes") or c.get("praised") or c.get("complaints"))
+    return (not signal, -(c.get("review_count") or 0), -(c.get("rating") or 0))
+comps = sorted(r["competitors"], key=comp_key)
+rated = [c for c in comps if c.get("rating")]
+
+# ------------------------------------------------------------------ verdict + KPIs
+st.markdown('<div class="sec">The verdict</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="glass verdict fade" style="--vc:{vc};padding:26px 30px">'
             f'<span class="vtag"><span class="dot" style="--c:{vc}"></span>{e(v["rating"])}</span>'
             f'<span class="muted" style="margin-left:10px">{e(r["query"]["business_type"].title())} · {e(where)}</span>'
-            f'<div class="vh">{e(v["headline"])}</div><div style="font-size:15.5px;line-height:1.6">{e(v["summary"])}</div></div>',
+            f'<div class="vh" style="font-size:30px">{e(v["headline"])}</div>'
+            f'<div style="font-size:16px;line-height:1.65;max-width:980px">{e(v["summary"])}</div></div>',
             unsafe_allow_html=True)
-
-rated = [c for c in r["competitors"] if c.get("rating")]
-stats = [("Nearest MARTA", f"{station['walk_min']} min" if station else "n/a", station["name"] if station else ""),
-         ("Competitors", str(len(r["competitors"])), f"avg {sum(c['rating'] for c in rated) / len(rated):.1f} stars" if rated else "no ratings found"),
-         ("Customer quotes", str(sum(len(c.get("review_quotes", [])) for c in r["competitors"])), "from readable review pages"),
-         ("Sources", str(len(r["sources"])), "every claim is cited")]
+kpis = [("Closest transit", f"{best['walk_min']} min walk" if best else "n/a",
+         f"{best['mode']} · {best['name']}" if best else "no stops found nearby"),
+        ("Bus stops", str(tsum["bus_10min"]), "within a 10-minute walk"),
+        ("Competitors", str(len(comps)), f"avg {sum(c['rating'] for c in rated) / len(rated):.1f} stars" if rated else "no ratings found"),
+        ("Sources", str(len(r["sources"])), "every claim cited")]
 st.markdown('<div class="stats fade">' + "".join(
     f'<div class="glass stat"><div class="k">{k}</div><div class="v">{e(val)}</div><div class="muted">{e(sub)}</div></div>'
-    for k, val, sub in stats) + "</div>", unsafe_allow_html=True)
+    for k, val, sub in kpis) + "</div>", unsafe_allow_html=True)
 
 
-# ------------------------------------------------------------------ map
 def build_map() -> folium.Map:
     m = folium.Map(location=[geo["lat"], geo["lon"]], zoom_start=15, tiles=None, control_scale=True,
                    scrollWheelZoom=True)
@@ -249,65 +299,102 @@ def build_map() -> folium.Map:
     return m
 
 
-# ------------------------------------------------------------------ main tabs
-t_over, t_comp, t_opp, t_src = st.tabs(["Overview", f"Competitors ({len(r['competitors'])})",
-                                        f"Opportunities ({len(v['opportunities'])})", f"Sources ({len(r['sources'])})"])
 
-with t_over:
-    left, right = st.columns([5, 6], gap="large")
-    with left:
-        factors = r["factors"]
-        for row in range(0, len(factors), 2):
-            cols = st.columns(2)
-            for col, f in zip(cols, factors[row:row + 2]):
-                c, word = SIG.get(f["signal"], SIG["unknown"])
-                links = "".join(f'<a class="src" href="{e(s["url"], quote=True)}" target="_blank">{e((s.get("title") or "source")[:28])}</a>'
-                                for s in f["sources"][:2])
-                col.markdown(f'<div class="glass factor fade"><div class="top"><span class="t">{e(f["label"])}</span>'
-                             f'<span class="pill" style="--c:{c}">{word}</span></div>'
-                             f'<div style="font-size:14px;line-height:1.5">{e(f["finding"])}</div>'
-                             f'<div class="src" style="margin-top:8px">{links}</div></div>', unsafe_allow_html=True)
-            st.write("")
-    with right:
-        if geo.get("lat") is not None:
-            st_folium(build_map(), height=520, use_container_width=True, returned_objects=[], key=f"map-{dark}")
-            kinds = sorted({p["kind"] for p in r["places"] if p["kind"] != "site"})
-            st.markdown('<div class="legend"><span><i style="background:' + T["accent"] + '"></i>Your spot</span>' +
-                        "".join(f'<span><i style="background:{KIND.get(k, KIND["other"])[1]}"></i>{KIND.get(k, KIND["other"])[0]}</span>'
-                                for k in kinds) + '<span>Toggle layers and switch map style at top right</span></div>',
-                        unsafe_allow_html=True)
-        else:
-            st.warning("Couldn't place this address on the map.")
+# ------------------------------------------------------------------ map + getting here
+def build_map2() -> folium.Map:
+    m = build_map()
+    fg = folium.FeatureGroup(name='<span style="display:inline-block;width:9px;height:9px;border-radius:50%;'
+                                  f'background:#3b82f6;margin-right:6px"></span>All transit stops ({len(stops)})', show=True)
+    for s_ in stops:
+        col = {"Rail": "#2563eb", "Streetcar": "#0ea5e9", "Bus": "#60a5fa"}[s_["mode"]]
+        folium.CircleMarker([s_["lat"], s_["lon"]], radius=7 if s_["mode"] != "Bus" else 4, color="#fff", weight=1.5,
+                            fill=True, fill_color=col, fill_opacity=.95,
+                            tooltip=f"{s_['mode']}: {s_['name']} {('· ' + s_['routes']) if s_['routes'] else ''} · {s_['walk_min']} min").add_to(fg)
+    fg.add_to(m)
+    return m
 
-with t_comp:
-    for c in r["competitors"]:
-        stars = f"{c['rating']} stars" if c.get("rating") else "no rating found"
-        count = f" · {c['review_count']} reviews" if c.get("review_count") else ""
-        with st.expander(f"**{c['name']}**  ·  {stars}{count}", expanded=bool(c.get("review_quotes"))):
-            a, b = st.columns(2)
-            a.markdown("**Customers like**\n" + ("\n".join(f"- {x}" for x in c["praised"]) or "_nothing found_"))
-            b.markdown("**Customers complain about**\n" + ("\n".join(f"- {x}" for x in c["complaints"]) or "_nothing found_"))
-            for q in c.get("review_quotes", []):
-                st.markdown(f'<div class="quote">"{e(q)}"</div>', unsafe_allow_html=True)
-            refs = [u for u in ([c.get("source_url")] + c.get("review_sources", [])) if u]
-            if refs:
-                st.markdown('<div class="src">' + "".join(f'<a class="src" href="{e(u, quote=True)}" target="_blank">Source {i + 1}</a>'
-                                                          for i, u in enumerate(dict.fromkeys(refs))) + "</div>", unsafe_allow_html=True)
 
-with t_opp:
-    st.markdown('<div class="glass fade">' + "".join(f'<div class="opp"><b>{i + 1:02d}</b><div>{e(o)}</div></div>'
-                                                      for i, o in enumerate(v["opportunities"])) + "</div>", unsafe_allow_html=True)
-    if v.get("next_steps"):
-        st.write("")
-        st.markdown('<div class="glass fade"><div class="eyebrow" style="margin-bottom:6px">Next steps</div>' +
-                    "".join(f'<div class="opp"><b>{i + 1:02d}</b><div>{e(s)}</div></div>' for i, s in enumerate(v["next_steps"])) +
-                    "</div>", unsafe_allow_html=True)
+st.markdown('<div class="sec">The location</div>', unsafe_allow_html=True)
+mcol, tcol = st.columns([7, 3], gap="large")
+with mcol:
+    if has_geo:
+        st_folium(build_map2(), height=560, use_container_width=True, returned_objects=[], key=f"map2-{dark}")
+        kinds = sorted({p["kind"] for p in r["places"] if p["kind"] != "site"})
+        st.markdown('<div class="legend"><span><i style="background:' + T["accent"] + '"></i>Your spot</span>' +
+                    "".join(f'<span><i style="background:{KIND.get(k, KIND["other"])[1]}"></i>{KIND.get(k, KIND["other"])[0]}</span>'
+                            for k in kinds) + '<span><i style="background:#3b82f6"></i>Transit stops</span>'
+                    '<span>Layers and map style: top right · Fullscreen: top left</span></div>', unsafe_allow_html=True)
+    else:
+        st.warning("Couldn't place this spot on the map. Try a street address, a landmark or a neighborhood name.")
+with tcol:
+    rows = []
+    for mode, col in [("Rail", "#2563eb"), ("Streetcar", "#0ea5e9"), ("Bus", "#60a5fa")]:
+        s_ = tsum["nearest"].get(mode)
+        if s_:
+            rows.append(f'<div class="tr" style="--c:{col}"><div><div class="m">{mode}</div><div class="n">{e(s_["name"])}</div>'
+                        f'<div class="muted">{e(s_["routes"]) if s_["routes"] else ""}</div></div>'
+                        f'<div class="w">{s_["walk_min"]} min<small>{s_["miles"]} mi walk</small></div></div>')
+    if not rows:
+        rows.append('<div class="muted">No transit stops found within a mile.</div>')
+    st.markdown('<div class="glass fade" style="height:100%"><div class="eyebrow" style="margin-bottom:4px">Getting here</div>'
+                + "".join(rows) + f'<div class="muted" style="margin-top:12px">{tsum["bus_10min"]} bus stops within a '
+                '10-minute walk. Transit stops from OpenStreetMap.</div></div>', unsafe_allow_html=True)
 
-with t_src:
-    st.markdown('<div class="glass">' + "".join(f'<div class="opp"><b>{i + 1:02d}</b><a class="src" style="font-size:14px" '
-                                                 f'href="{e(s["url"], quote=True)}" target="_blank">{e(s["title"])}</a></div>'
-                                                 for i, s in enumerate(r["sources"])) + "</div>", unsafe_allow_html=True)
+# ------------------------------------------------------------------ site factors (3 across)
+st.markdown('<div class="sec">Site factors</div>', unsafe_allow_html=True)
+factors = r["factors"]
+for row in range(0, len(factors), 3):
+    cols = st.columns(3, gap="medium")
+    for col, f in zip(cols, factors[row:row + 3]):
+        c, word = SIG.get(f["signal"], SIG["unknown"])
+        links = "".join(f'<a class="src" href="{e(s_["url"], quote=True)}" target="_blank">{e((s_.get("title") or "source")[:30])}</a>'
+                        for s_ in f["sources"][:2])
+        col.markdown(f'<div class="glass factor fade"><div class="top"><span class="t">{e(f["label"])}</span>'
+                     f'<span class="pill" style="--c:{c}">{word}</span></div>'
+                     f'<div style="font-size:14.5px;line-height:1.55">{e(f["finding"])}</div>'
+                     f'<div style="margin-top:10px">{links}</div></div>', unsafe_allow_html=True)
+    st.write("")
 
-st.markdown('<div class="muted" style="margin-top:28px;text-align:center">Built with Claude + Tavily (search, extract). '
-            'Reviews come from publicly readable pages such as review-site snippets, food guides and local press.</div>',
+# ------------------------------------------------------------------ competitors (2 across, reviewed first)
+st.markdown(f'<div class="sec">Competitors · {len(comps)}</div>', unsafe_allow_html=True)
+
+
+def comp_card(c) -> str:
+    signal = not comp_key(c)[0]
+    rating = (f'{c["rating"]}<small> stars</small>' if c.get("rating") else '<small>no rating found</small>')
+    count = f'<div class="muted" style="text-align:right">{c["review_count"]:,} reviews</div>' if c.get("review_count") else ""
+    likes = "".join(f"<li>{e(x)}</li>" for x in c.get("praised", [])[:3])
+    gripes = "".join(f"<li>{e(x)}</li>" for x in c.get("complaints", [])[:3])
+    quote = f'<div class="quote">"{e(c["review_quotes"][0])}"</div>' if c.get("review_quotes") else ""
+    refs = [u for u in ([c.get("source_url")] + c.get("review_sources", [])) if u]
+    links = "".join(f'<a class="src" href="{e(u, quote=True)}" target="_blank">Source {i + 1}</a>' for i, u in enumerate(dict.fromkeys(refs)))
+    body = ((f'<div class="lbl" style="color:#22c55e">Customers like</div><ul>{likes}</ul>' if likes else "") +
+            (f'<div class="lbl" style="color:#ef4444">Customers complain about</div><ul>{gripes}</ul>' if gripes else "") +
+            quote) or '<div class="muted" style="margin-top:8px">No public reviews found.</div>'
+    return (f'<div class="glass comp fade {"" if signal else "noreviews"}"><div class="h"><span class="nm">{e(c["name"])}</span>'
+            f'<div><div class="rt">{rating}</div>{count}</div></div>{body}<div style="margin-top:10px">{links}</div></div>')
+
+
+for row in range(0, len(comps), 2):
+    cols = st.columns(2, gap="medium")
+    for col, c in zip(cols, comps[row:row + 2]):
+        col.markdown(comp_card(c), unsafe_allow_html=True)
+    st.write("")
+
+# ------------------------------------------------------------------ opportunities + next steps side by side
+st.markdown('<div class="sec">The opportunity</div>', unsafe_allow_html=True)
+a, b = st.columns(2, gap="medium")
+a.markdown('<div class="glass fade" style="height:100%"><div class="eyebrow" style="margin-bottom:6px">What customers want and nobody offers</div>' +
+           "".join(f'<div class="opp"><b>{i + 1:02d}</b><div>{e(o)}</div></div>' for i, o in enumerate(v["opportunities"])) +
+           "</div>", unsafe_allow_html=True)
+b.markdown('<div class="glass fade" style="height:100%"><div class="eyebrow" style="margin-bottom:6px">Next steps</div>' +
+           "".join(f'<div class="opp"><b>{i + 1:02d}</b><div>{e(s_)}</div></div>' for i, s_ in enumerate(v.get("next_steps", []))) +
+           "</div>", unsafe_allow_html=True)
+
+with st.expander(f"All {len(r['sources'])} sources"):
+    for i, s_ in enumerate(r["sources"]):
+        st.markdown(f"{i + 1}. [{s_['title']}]({s_['url']})")
+
+st.markdown('<div class="muted" style="margin:34px 0 10px;text-align:center">Built with Claude + Tavily (search, extract) · '
+            'Transit and map data © OpenStreetMap · Reviews from publicly readable pages: review-site snippets, food guides, local press.</div>',
             unsafe_allow_html=True)

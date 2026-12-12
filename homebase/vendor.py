@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from functools import lru_cache
@@ -22,7 +23,7 @@ from pydantic import BaseModel, Field
 
 from homebase.agents.claude import client as claude_client
 from homebase.config import CLAUDE_MODEL, DATA_DIR, cached
-from homebase.geo.locate import census_geocode, locate
+from homebase.geo.locate import ATL_CENTER, census_geocode, locate, photon_geocode
 from homebase.models.briefing import Geo, Source
 from homebase.models.vendor import (Competitor, Factor, Station, Verdict, VendorPlace, VendorPlaceKind,
                                     VendorQuery, VendorReport)
@@ -31,6 +32,8 @@ from homebase.tavily.client import ATL_NEWS_DOMAINS, extract, search, search_man
 REVIEW_DOMAINS = ["yelp.com", "theinfatuation.com", "atlanta.eater.com", "atlantamagazine.com",
                   "tripadvisor.com", "ajc.com", "whatnow.com", "atlantaeats.com", "roughdraftatlanta.com"]
 Progress = Callable[[str], None]
+_GENERIC = {"the", "cafe", "coffee", "grill", "kitchen", "restaurant", "tacos", "taco", "bar", "house", "shop",
+            "mediterranean", "mexican", "pizza", "bakery", "atlanta", "food", "truck", "eats"}
 
 
 # ---------- Claude helper (structured output, thinking off for speed) ----------
@@ -262,13 +265,25 @@ def deep_reviews(q: VendorQuery, geo: Geo, competitors: list[Competitor], opport
 
 # ---------- 6. Pins ----------
 
-def _pin(name: str, kind: str, address: Optional[str], note: Optional[str] = None) -> Optional[VendorPlace]:
-    if not address:
-        return None
-    try:
-        hit = census_geocode(address if "GA" in address else f"{address}, Atlanta, GA")
-    except Exception:
-        hit = None
+def _pin(name: str, kind: str, address: Optional[str], note: Optional[str] = None,
+         near: Optional[tuple[float, float]] = None) -> Optional[VendorPlace]:
+    """Street address via Census; otherwise look the place up by name near the site (Photon)."""
+    hit = None
+    if address:
+        try:
+            hit = census_geocode(address if "GA" in address else f"{address}, Atlanta, GA")
+        except Exception:
+            hit = None
+    if not hit:
+        try:
+            hit = photon_geocode(f"{name} {address or ''}".strip(), bias=near or ATL_CENTER)
+        except Exception:
+            hit = None
+        key = next((w for w in re.findall(r"[a-z0-9']+", name.lower()) if len(w) > 3 and w not in _GENERIC), None)
+        if hit and (not key or key not in hit["matched"].lower()):
+            hit = None  # matched a different business; better no pin than a wrong one
+        if hit and near and haversine_mi(near[0], near[1], hit["lat"], hit["lon"]) > 3:
+            hit = None  # a same-named place across town is not this competitor
     return VendorPlace(name=name, kind=kind, lat=hit["lat"], lon=hit["lon"], note=note) if hit else None
 
 
@@ -312,9 +327,10 @@ def build_vendor_report(question: str, progress: Optional[Progress] = None,
     say("Writing the verdict and mapping competitors…")
     with ThreadPoolExecutor(max_workers=8) as pool:
         fv = pool.submit(write_verdict, q, geo, factors, competitors, opportunities)
+        near = (geo.lat, geo.lon) if geo.lat is not None else None
         comp_pins = pool.map(lambda c: _pin(c.name, "competitor", c.address,
-                                            f"{c.rating} stars" if c.rating else None), competitors)
-        site_pins = pool.map(lambda p: _pin(p.name, p.kind, p.address), site.pins)
+                                            f"{c.rating} stars" if c.rating else None, near), competitors)
+        site_pins = pool.map(lambda p: _pin(p.name, p.kind, p.address, near=near), site.pins)
         verdict = fv.result()
         pins = [p for p in list(comp_pins) + list(site_pins) if p]
 
