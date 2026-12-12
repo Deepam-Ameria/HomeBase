@@ -1,10 +1,28 @@
 [project]
 name = "homebase"
 version = "0.1.0"
-requires-python = ">=3.12"
+description = "Civic briefing for an Atlanta address: what the city decided, what's coming, what's missing, how to have a say."
+requires-python = ">=3.11"
 dependencies = [
-    "anthropic>=2.20.0",
-    "python-dotenv>=1.2.4",
+    "anthropic>=0.40",
+    "tavily-python>=0.7",
+    "python-dotenv>=1.0",
+    "pydantic>=2.6",
+    "requests>=2.31",
+    "shapely>=2.0",
     "streamlit>=1.68.0",
-    "tavily-python>=0.8.5",
+    "folium>=1.0.0",
+    "streamlit-folium>=0.28.1",
 ]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["live: hits real APIs (run with -m live)"]
+addopts = "-m 'not live'"
+
+[tool.setuptools.packages.find]
+include = ["homebase*"]
