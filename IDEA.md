@@ -116,6 +116,17 @@ Secrets go in `.env` (git-ignored): `ANTHROPIC_API_KEY`, `TAVILY_API_KEY`.
 - [ ] Who builds what? (Suggestion: one person on `homebase/` (Tavily + Claude pipeline), one on `app/` (UI) + demo data.)
 - [ ] Geocoding for distances: yes or no?
 
+> **Proposal (backend teammate, from Tavily feasibility tests, 2026-12-12):**
+> - **City: Atlanta.** Tested with real Tavily queries on West End, Old Fourth Ward, Summerhill and Decatur.
+> - **Geocoding: yes, already working.** The US Census Bureau geocoder (free, no key) matched "675 Ponce de Leon Ave NE" exactly. Nominatim works for rough area names (send a User-Agent, max 1 request/s).
+> - **Neighborhood → NPU is free and official.** `data/atlanta_neighborhoods.geojson` holds all 248 Atlanta neighborhoods with their NPU (City of Atlanta GIS, `gis.atlantaga.gov/dpcd/rest/services/AdministrativeArea/GeopoliticalArea/MapServer/1`). A point-in-polygon check on the geocoded address gives the neighborhood and NPU, which is the backbone of **D. Your voice**: NPUs are how Atlanta residents weigh in on zoning.
+> - **Timeline (B):** NPU minutes did **not** show up in search, so start with the news + `.gov` search fallback. A real demo-worthy case surfaced: a proposed data center on Ralph David Abernathy Blvd, held 6-1 by the Council Zoning Committee and opposed by the NPU and the Atlanta Planning Advisory Board.
+> - **Gaps (C):** proven for West End. It's a food desert, a grocery at One West End is expected around 2028, and 325 Beltline apartments are already delivering. A new Grady clinic is an example of a gap being filled. Summerhill's grocery gap was closed by a Publix in 2023, a good "already filled" example.
+> - **What didn't work:** Reddit via Tavily returned nothing, so don't promise a "resident voice" feature. Parcel-level zoning and traffic counts were unreliable. `research` takes ~35–45 s, so show progress.
+> - **Map:** fine to show pins for gaps, services and hearings (CARTO tiles work; OSM tiles block pages opened as local files). No Walk Score or property scores (anti-Zillow rule).
+> - **Sample data for the frontend:** `data/sample_briefing.json` follows the `Briefing` shape in section 8, plus `query`, `geo` (lat/lon, neighborhood, NPU), `places[]` (map pins with a `kind`) and `watch`. Fields marked TBD are placeholders.
+> - **Split:** backend teammate builds `homebase/`; frontend teammate builds `app/` against the sample JSON.
+
 ## 11. Decisions log
 
 | Decision | Why |

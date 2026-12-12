@@ -1,0 +1,170 @@
+{
+  "_note": "SAMPLE DATA for frontend design only. Shape follows IDEA.md section 8 'Briefing' plus proposed geo/places fields. Facts and URLs come from Tavily feasibility tests on 2026-12-12 but are not fully verified; anything marked TBD is a placeholder. The backend will replace this with live output.",
+
+  "query": {
+    "question": "I'm thinking of renting near 680 Lee St SW in West End. I have kids and no car. What should I know?",
+    "address": "680 Lee St SW, Atlanta, GA 30310",
+    "situation": ["kids", "no car"]
+  },
+
+  "geo": {
+    "lat": 33.7361,
+    "lon": -84.4137,
+    "city": "Atlanta",
+    "neighborhood": "West End",
+    "npu": "T",
+    "council_district": "TBD"
+  },
+
+  "short_version": {
+    "text": "West End has a MARTA station on site and a new Grady health center nearby, so getting by without a car is realistic. The big gap is groceries: it's a food desert until the One West End redevelopment brings a grocery-anchored retail center, currently expected in 2028. Also watch the proposed data center on Ralph David Abernathy Blvd, which is moving through the city's zoning process.",
+    "highlights": ["MARTA station on site", "food desert until 2028", "proposed data center"],
+    "source_count": 7
+  },
+
+  "timeline": [
+    {
+      "date": "2026-11-01",
+      "status": "decided",
+      "title": "Zoning Committee holds data center proposal",
+      "summary": "The City Council Zoning Committee voted 6-1 to hold a proposed Digital Realty data center on Ralph David Abernathy Blvd. The neighborhood planning unit and the Atlanta Planning Advisory Board took action against it.",
+      "source_url": "https://www.atlantapresscollective.com/",
+      "source_title": "Atlanta Press Collective (TBD exact article)"
+    },
+    {
+      "date": "2026-09-01",
+      "status": "decided",
+      "title": "325 Beltline apartments start delivering",
+      "summary": "Woodrow House on the Westside Beltline Trail began residential deliveries.",
+      "source_url": "https://www.democratandchronicle.com/press-release/story/238402/woodfield-development-begins-residential-deliveries-at-woodrow-house-along-atlanta-beltline",
+      "source_title": "Woodfield Development press release"
+    },
+    {
+      "date": "2026-06-20",
+      "status": "funded",
+      "title": "Mall West End redevelopment begins",
+      "summary": "The mall is closing to make way for One West End, a mixed-use project with grocery-anchored retail.",
+      "source_url": "https://atlanta.urbanize.city/post/mall-west-end-beginning-end-has-begun",
+      "source_title": "Urbanize Atlanta"
+    },
+    {
+      "date": "2027-01-15",
+      "status": "upcoming",
+      "title": "NPU-T monthly meeting",
+      "summary": "Residents can comment on zoning and liquor license items. TBD: confirm date and agenda.",
+      "source_url": "https://www.atlantaga.gov/government/departments/city-planning/neighborhood-planning-units",
+      "source_title": "City of Atlanta NPU page"
+    },
+    {
+      "date": "2028-01-01",
+      "status": "planned",
+      "title": "One West End grocery-anchored retail opens",
+      "summary": "About 125,000 sq ft of retail, including a grocery, expected around 2028.",
+      "source_url": "https://urbanland.uli.org/atlantas-west-end-450-million-redevelopment-planned-with-mixed-use-and-mixed-income-affordable-housing",
+      "source_title": "Urban Land Institute"
+    }
+  ],
+
+  "gaps": [
+    {
+      "category": "groceries",
+      "label": "No full grocery store within walking distance",
+      "description": "West End is described as a food desert; the nearest large grocery is at the edge of the neighborhood and poorly rated.",
+      "relevant_because": "no car",
+      "city_status": "funded",
+      "city_action": "One West End redevelopment includes grocery-anchored retail, expected 2028.",
+      "orgs": [
+        {"name": "TBD local food access nonprofit", "type": "nonprofit", "contact": null, "url": null}
+      ],
+      "user_action": "Ask at the next NPU-T meeting for an interim fresh-food option before 2028.",
+      "confidence": "confirmed",
+      "sources": [
+        {"title": "Atlanta's West End: $450M redevelopment", "url": "https://urbanland.uli.org/atlantas-west-end-450-million-redevelopment-planned-with-mixed-use-and-mixed-income-affordable-housing", "quote": "This market is also a food desert and lacks service-based tenants."},
+        {"title": "Food insecurity in West End Atlanta", "url": "https://www.commoncause.org/emerging-power/articles/food-insecurity-in-west-end-atlanta-the-hidden-crisis-we-can-no-longer-ignore", "quote": null}
+      ]
+    },
+    {
+      "category": "retail_services",
+      "label": "Housing is arriving before shops and services",
+      "description": "Hundreds of new apartments are delivering now while the mall closes and replacement retail isn't due until 2028.",
+      "relevant_because": "kids, no car",
+      "city_status": "in_progress",
+      "city_action": "One West End redevelopment under way; Westside Tax Allocation District funds available for local businesses.",
+      "orgs": [
+        {"name": "Invest Atlanta", "type": "agency", "contact": null, "url": "https://www.investatlanta.com/"}
+      ],
+      "user_action": "Watch this area for the One West End construction timeline.",
+      "confidence": "confirmed",
+      "sources": [
+        {"title": "Mall West End: the beginning of the end", "url": "https://atlanta.urbanize.city/post/mall-west-end-beginning-end-has-begun", "quote": null},
+        {"title": "Woodrow House deliveries", "url": "https://www.democratandchronicle.com/press-release/story/238402/woodfield-development-begins-residential-deliveries-at-woodrow-house-along-atlanta-beltline", "quote": null}
+      ]
+    },
+    {
+      "category": "healthcare",
+      "label": "Primary care (being filled)",
+      "description": "A new Grady health center at Lee + White now offers primary and specialty care.",
+      "relevant_because": "kids, no car",
+      "city_status": "in_progress",
+      "city_action": "Grady opened a health center south of I-20.",
+      "orgs": [
+        {"name": "Grady Health System", "type": "agency", "contact": null, "url": "https://www.gradyhealth.org/"}
+      ],
+      "user_action": "Note the clinic as your nearest primary care option.",
+      "confidence": "confirmed",
+      "sources": [
+        {"title": "New Grady health center south of I-20", "url": "https://www.ajc.com/news/health-news/new-grady-health-center-offers-primary-and-specialty-care-for-underserved-communities-south-of-i-20-in-atlanta/77OMNUCDFJBZHBMGGIIEA3BM2E", "quote": "offers primary and specialty care for underserved communities"}
+      ]
+    },
+    {
+      "category": "childcare",
+      "label": "Childcare availability unclear",
+      "description": "Couldn't confirm childcare capacity from public sources.",
+      "relevant_because": "kids",
+      "city_status": "not_planned",
+      "city_action": null,
+      "orgs": [],
+      "user_action": "Ask the neighborhood association about local daycare options.",
+      "confidence": "weak",
+      "sources": []
+    }
+  ],
+
+  "voice": {
+    "council_member": {"name": "TBD", "district": "TBD", "contact": null, "url": "https://citycouncil.atlantaga.gov/"},
+    "npu": {"name": "NPU-T", "meets": "TBD (monthly)", "url": "https://www.atlantaga.gov/government/departments/city-planning/neighborhood-planning-units"},
+    "meetings": [
+      {"title": "NPU-T monthly meeting", "date": "2027-01-15", "url": "https://www.atlantaga.gov/government/departments/city-planning/neighborhood-planning-units"},
+      {"title": "City Council Zoning Committee", "date": "TBD", "url": "https://citycouncil.atlantaga.gov/"}
+    ],
+    "associations": [
+      {"name": "West End Neighborhood Development (TBD verify)", "type": "association", "contact": null, "url": null}
+    ]
+  },
+
+  "places": [
+    {"name": "Your search: 680 Lee St SW", "kind": "home", "lat": 33.7361, "lon": -84.4137},
+    {"name": "West End MARTA Station", "kind": "transit", "lat": 33.7359, "lon": -84.4130},
+    {"name": "Grady Health Center (Lee + White)", "kind": "healthcare", "lat": 33.7389, "lon": -84.4199},
+    {"name": "Kroger (Cascade Ave)", "kind": "grocery", "lat": 33.7286, "lon": -84.4307},
+    {"name": "Mall West End / One West End site", "kind": "development", "lat": 33.7386, "lon": -84.4153},
+    {"name": "Proposed data center (approx.)", "kind": "hearing", "lat": 33.7440, "lon": -84.4210}
+  ],
+
+  "watch": {
+    "last_checked": "2026-12-12T14:30:00",
+    "changes": [
+      {"date": "2026-12-10", "summary": "TBD example: new agenda item added for the data center proposal.", "source_url": null}
+    ]
+  },
+
+  "sources": [
+    {"title": "Urban Land Institute: West End redevelopment", "url": "https://urbanland.uli.org/atlantas-west-end-450-million-redevelopment-planned-with-mixed-use-and-mixed-income-affordable-housing"},
+    {"title": "Common Cause: food insecurity in West End", "url": "https://www.commoncause.org/emerging-power/articles/food-insecurity-in-west-end-atlanta-the-hidden-crisis-we-can-no-longer-ignore"},
+    {"title": "Urbanize Atlanta: Mall West End", "url": "https://atlanta.urbanize.city/post/mall-west-end-beginning-end-has-begun"},
+    {"title": "Woodrow House press release", "url": "https://www.democratandchronicle.com/press-release/story/238402/woodfield-development-begins-residential-deliveries-at-woodrow-house-along-atlanta-beltline"},
+    {"title": "AJC: new Grady health center", "url": "https://www.ajc.com/news/health-news/new-grady-health-center-offers-primary-and-specialty-care-for-underserved-communities-south-of-i-20-in-atlanta/77OMNUCDFJBZHBMGGIIEA3BM2E"},
+    {"title": "City of Atlanta NPUs", "url": "https://www.atlantaga.gov/government/departments/city-planning/neighborhood-planning-units"},
+    {"title": "Atlanta City Council", "url": "https://citycouncil.atlantaga.gov/"}
+  ]
+}
