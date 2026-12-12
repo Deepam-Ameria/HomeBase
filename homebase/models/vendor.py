@@ -30,6 +30,8 @@ class Competitor(BaseModel):
     review_count: Optional[int] = None
     praised: list[str] = Field(default_factory=list)      # what reviewers like
     complaints: list[str] = Field(default_factory=list)   # what reviewers dislike
+    review_quotes: list[str] = Field(default_factory=list)  # short verbatim customer quotes (deep reviews)
+    review_sources: list[str] = Field(default_factory=list)  # pages the quotes came from
     source_url: Optional[str] = None
 
 

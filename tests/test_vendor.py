@@ -55,6 +55,7 @@ def test_build_vendor_report_end_to_end(monkeypatch):
     monkeypatch.setattr(vendor, "analyze_site", lambda *a: site)
     monkeypatch.setattr(vendor, "write_verdict", lambda *a: Verdict(rating="promising", headline="h", summary="s"))
     monkeypatch.setattr(vendor, "census_geocode", lambda a: {"lat": 33.74, "lon": -84.41, "matched": a})
+    monkeypatch.setattr(vendor, "deep_reviews", lambda q, g, c, o, say: (c, o + ["from reviews"]))
 
     r = vendor.build_vendor_report("taco?", progress=msgs.append)
 
@@ -64,3 +65,31 @@ def test_build_vendor_report_end_to_end(monkeypatch):
     assert kinds[:2] == ["site", "transit"] and kinds.count("competitor") == 1 and "parking" in kinds
     assert {s.url for s in r.sources} == {"https://yelp.com/a", "https://b.com"}  # deduped
     assert r.nearest_station.name == "West End" and msgs
+
+
+def test_find_review_pages_skips_yelp_and_requires_name_match(monkeypatch):
+    def fake_search(query, **kw):
+        assert "yelp.com" in kw["exclude_domains"]
+        return {"results": [{"url": "https://theinfatuation.com/el-tesoro", "title": "El Tesoro review", "content": ""},
+                            {"url": "https://other.com/x", "title": "Unrelated taco list", "content": "nothing"}]}
+    monkeypatch.setattr(vendor, "search", fake_search)
+    comps = [Competitor(name="El Tesoro", source_url="https://www.yelp.com/biz/el-tesoro")]
+    pages = vendor.find_review_pages(comps, "West End Atlanta")
+    assert pages == {"El Tesoro": ["https://theinfatuation.com/el-tesoro"]}
+
+
+def test_deep_reviews_falls_back_when_nothing_readable(monkeypatch):
+    monkeypatch.setattr(vendor, "find_review_pages", lambda c, a: {"X": ["https://a.com"]})
+    monkeypatch.setattr(vendor, "read_reviews", lambda pages: [])
+    comps = [Competitor(name="X")]
+    assert vendor.deep_reviews(Q, GEO, comps, ["o"]) == (comps, ["o"])
+
+
+def test_deep_reviews_uses_enriched_output(monkeypatch):
+    monkeypatch.setattr(vendor, "find_review_pages", lambda c, a: {"X": ["https://a.com"]})
+    monkeypatch.setattr(vendor, "read_reviews", lambda pages: [{"url": "https://a.com", "raw_content": "great"}])
+    enriched = vendor._Enriched(competitors=[Competitor(name="X", rating=4.5, review_quotes=["great"])],
+                                opportunities=["faster service"])
+    monkeypatch.setattr(vendor, "enrich_competitors", lambda q, c, o, p: enriched)
+    comps, opps = vendor.deep_reviews(Q, GEO, [Competitor(name="X")], ["o"])
+    assert comps[0].review_quotes == ["great"] and opps == ["faster service"]

@@ -26,7 +26,7 @@ from homebase.geo.locate import census_geocode, locate
 from homebase.models.briefing import Geo, Source
 from homebase.models.vendor import (Competitor, Factor, Station, Verdict, VendorPlace, VendorPlaceKind,
                                     VendorQuery, VendorReport)
-from homebase.tavily.client import ATL_NEWS_DOMAINS, search_many
+from homebase.tavily.client import ATL_NEWS_DOMAINS, extract, search, search_many
 
 REVIEW_DOMAINS = ["yelp.com", "theinfatuation.com", "atlanta.eater.com", "atlantamagazine.com",
                   "tripadvisor.com", "ajc.com", "whatnow.com", "atlantaeats.com", "roughdraftatlanta.com"]
@@ -189,6 +189,76 @@ def write_verdict(q, geo, factors: list[Factor], competitors: list[Competitor], 
     return Verdict.model_validate(cached("vendor-verdict", payload, lambda: _claude(Verdict, system, user, 1500)))
 
 
+# ---------- 5b. Deep reviews (search + extract on readable review pages) ----------
+
+UNREADABLE = ("yelp.com", "google.com", "facebook.com", "instagram.com", "tiktok.com", "doordash.com",
+              "ubereats.com", "grubhub.com")
+
+
+class _Enriched(BaseModel):
+    competitors: list[Competitor]
+    opportunities: list[str] = Field(default_factory=list,
+                                     description="2-4 specific gaps grounded in customer complaints/wishes.")
+
+
+def find_review_pages(competitors: list[Competitor], area: str, per_competitor: int = 2) -> dict[str, list[str]]:
+    """For each competitor, find review pages Tavily can actually read (Yelp/Google block extraction)."""
+    def one(c: Competitor) -> tuple[str, list[str]]:
+        urls = [c.source_url] if c.source_url and not any(d in c.source_url for d in UNREADABLE) else []
+        try:
+            res = search(f'"{c.name}" {area} reviews', max_results=5, exclude_domains=list(UNREADABLE))
+            urls += [r["url"] for r in res.get("results", []) if c.name.split()[0].lower() in
+                     f"{r.get('title', '')} {r.get('content', '')}".lower()]
+        except Exception:
+            pass
+        return c.name, list(dict.fromkeys(urls))[:per_competitor]
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        return dict(pool.map(one, competitors))
+
+
+def read_reviews(pages: dict[str, list[str]]) -> list[dict]:
+    """One extract call (<=20 URLs) focused on customer opinions. Failed pages are skipped."""
+    urls = list(dict.fromkeys(u for us in pages.values() for u in us))[:20]
+    if not urls:
+        return []
+    try:
+        resp = extract(urls, query="customer reviews: what people love, complaints, rating, number of reviews",
+                       extract_depth="advanced")
+    except Exception:
+        return []
+    return resp.get("results", [])
+
+
+def enrich_competitors(q: VendorQuery, competitors: list[Competitor], opportunities: list[str],
+                       pages: list[dict]) -> _Enriched:
+    text = "\n\n".join(f"URL: {p['url']}\n{(p.get('raw_content') or '')[:2500]}" for p in pages)
+    user = (f"Business idea: {q.business_type}\nCurrent competitor list:\n"
+            f"{json.dumps([c.model_dump() for c in competitors])}\nCurrent opportunities: {json.dumps(opportunities)}"
+            f"\n\nReview pages:\n{text}")
+    system = ("Update the competitor list using ONLY the review pages. For each competitor: fill rating/review_count "
+              "if printed (e.g. '4.5 / 5 based on 694 Google reviews'); praised and complaints as short themes; "
+              "review_quotes = up to 3 short verbatim customer quotes (under 25 words each); review_sources = URLs "
+              "used. Keep competitors with no new info unchanged. Then rewrite opportunities (2-4) so each names "
+              "the customer complaint or wish it is based on. Never invent quotes or numbers.")
+    payload = {"c": [c.model_dump() for c in competitors], "u": [p["url"] for p in pages], "m": CLAUDE_MODEL}
+    return _Enriched.model_validate(cached("vendor-enrich", payload, lambda: _claude(_Enriched, system, user, 8000)))
+
+
+def deep_reviews(q: VendorQuery, geo: Geo, competitors: list[Competitor], opportunities: list[str],
+                 say: Progress = lambda m: None) -> tuple[list[Competitor], list[str]]:
+    if not competitors:
+        return competitors, opportunities
+    area = f"{geo.neighborhood or q.place} Atlanta"
+    pages = find_review_pages(competitors, area)
+    say(f"Reading {sum(len(v) for v in pages.values())} review pages for {len(competitors)} competitors…")
+    read = read_reviews(pages)
+    if not read:
+        return competitors, opportunities
+    e = enrich_competitors(q, competitors, opportunities, read)
+    return e.competitors, e.opportunities or opportunities
+
+
 # ---------- 6. Pins ----------
 
 def _pin(name: str, kind: str, address: Optional[str], note: Optional[str] = None) -> Optional[VendorPlace]:
@@ -214,7 +284,8 @@ def _sources(factors: list[Factor], competitors: list[Competitor]) -> list[Sourc
 
 # ---------- Entry point ----------
 
-def build_vendor_report(question: str, progress: Optional[Progress] = None) -> VendorReport:
+def build_vendor_report(question: str, progress: Optional[Progress] = None,
+                        deep: bool = True) -> VendorReport:
     say = progress or (lambda m: None)
     say("Understanding your business idea…")
     q = parse_vendor_question(question)
@@ -232,12 +303,16 @@ def build_vendor_report(question: str, progress: Optional[Progress] = None) -> V
         market, site = fm.result(), fs.result()
 
     factors = [site.transit, market.competition, market.demand, site.footfall, site.parking, site.risks]
+    competitors, opportunities = market.competitors, market.opportunities
+    if deep:
+        say("Finding readable reviews for each competitor…")
+        competitors, opportunities = deep_reviews(q, geo, competitors, opportunities, say)
 
     say("Writing the verdict and mapping competitors…")
     with ThreadPoolExecutor(max_workers=8) as pool:
-        fv = pool.submit(write_verdict, q, geo, factors, market.competitors, market.opportunities)
+        fv = pool.submit(write_verdict, q, geo, factors, competitors, opportunities)
         comp_pins = pool.map(lambda c: _pin(c.name, "competitor", c.address,
-                                            f"{c.rating} stars" if c.rating else None), market.competitors)
+                                            f"{c.rating} stars" if c.rating else None), competitors)
         site_pins = pool.map(lambda p: _pin(p.name, p.kind, p.address), site.pins)
         verdict = fv.result()
         pins = [p for p in list(comp_pins) + list(site_pins) if p]
@@ -251,6 +326,6 @@ def build_vendor_report(question: str, progress: Optional[Progress] = None) -> V
                                   note=f"{station.walk_min} min walk"))
     places += pins
 
-    return VendorReport(query=q, geo=geo, verdict=verdict, factors=factors, competitors=market.competitors,
-                        nearest_station=station, places=places, sources=_sources(factors, market.competitors),
+    return VendorReport(query=q, geo=geo, verdict=verdict, factors=factors, competitors=competitors,
+                        nearest_station=station, places=places, sources=_sources(factors, competitors),
                         generated_at=datetime.now().isoformat(timespec="seconds"))
