@@ -10,9 +10,6 @@ __pycache__/
 data/cache/*
 !data/cache/.gitkeep
 
-# Mockups (not ready to share yet)
-docs/mockups/*.html
-
 # Local run output
 data/latest_briefing.json
 data/watch/

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Scout: mockup v2</title>
+<style>
+  :root { --ink:#1c1c1c; --muted:#6b6b6b; --line:#e6e2da; --paper:#fbfaf7; --accent:#1f4e79; --red:#b3261e; --green:#2e7d4f; --amber:#a15c00; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,'Times New Roman',serif; }
+  .wrap { max-width:820px; margin:0 auto; padding:36px 28px 70px; }
+  .brand { font-family:system-ui,sans-serif; font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  h1 { font-size:34px; margin:6px 0 6px; line-height:1.15; }
+  .sub { color:var(--muted); font-size:17px; margin:0 0 22px; }
+  .ask { display:flex; gap:8px; font-family:system-ui,sans-serif; }
+  .ask input { flex:1; padding:14px 16px; font-size:16px; border:1.5px solid var(--ink); border-radius:8px; background:#fff; }
+  .ask button { padding:14px 20px; font-size:15px; border:0; border-radius:8px; background:var(--ink); color:#fff; }
+  .eg { font-family:system-ui,sans-serif; font-size:13px; color:var(--muted); margin-top:8px; }
+  .eg span { border-bottom:1px dotted var(--muted); margin-right:12px; }
+  hr { border:0; border-top:1px solid var(--line); margin:34px 0; }
+  .lede { font-size:20px; line-height:1.5; }
+  .lede b { background:#fff3c4; font-weight:normal; }
+  h2 { font-size:22px; margin:0 0 4px; }
+  .why { font-family:system-ui,sans-serif; font-size:13px; color:var(--muted); margin:0 0 16px; }
+  .via { font-family:system-ui,sans-serif; font-size:11px; color:var(--accent); border:1px solid var(--accent); border-radius:4px; padding:1px 6px; margin-left:6px; vertical-align:middle; }
+  .src { font-family:system-ui,sans-serif; font-size:12px; color:var(--accent); }
+  /* timeline */
+  .tl { border-left:2px solid var(--line); margin-left:8px; padding-left:22px; }
+  .ev { position:relative; margin-bottom:18px; }
+  .ev::before { content:''; position:absolute; left:-29px; top:5px; width:12px; height:12px; border-radius:50%; background:var(--paper); border:2px solid var(--muted); }
+  .ev.now::before { background:var(--red); border-color:var(--red); }
+  .ev.next::before { border-color:var(--accent); }
+  .when { font-family:system-ui,sans-serif; font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  .ev.now .when { color:var(--red); }
+  .ev p { margin:3px 0 0; font-size:16px; line-height:1.45; }
+  /* gaps */
+  .gap { border:1px solid var(--line); background:#fff; border-radius:10px; padding:16px 18px; margin-bottom:12px; }
+  .gap .g { font-size:17px; font-weight:bold; }
+  .flow { display:grid; grid-template-columns:110px 1fr; gap:6px 12px; margin-top:10px; font-family:system-ui,sans-serif; font-size:14px; }
+  .flow .l { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.05em; padding-top:2px; }
+  .ok { color:var(--green); font-weight:600; } .no { color:var(--red); font-weight:600; }
+  /* voice */
+  .voice { background:var(--ink); color:#fff; border-radius:12px; padding:20px 22px; font-family:system-ui,sans-serif; }
+  .voice h2 { color:#fff; font-family:Georgia,serif; }
+  .voice .why { color:#bbb; }
+  .voice ul { margin:0; padding-left:18px; line-height:1.7; font-size:15px; }
+  .voice a { color:#9cc7ff; }
+  .btns { margin-top:14px; display:flex; gap:8px; flex-wrap:wrap; }
+  .btns span { border:1px solid #fff; border-radius:6px; padding:8px 12px; font-size:13px; }
+  .watch { font-family:system-ui,sans-serif; font-size:14px; color:var(--muted); text-align:center; margin-top:28px; }
+  .watch b { color:var(--ink); }
+  .note { font-family:system-ui,sans-serif; font-size:12px; color:var(--muted); text-align:center; margin-top:40px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Site Scout · City Hall Decoded</div>
+  <h1>Know what the city has planned for a place before you commit to it.</h1>
+  <p class="sub">Ask about any address or neighborhood. We read council agendas, planning files, city budgets and local nonprofits, and cite every line.</p>
+
+  <div class="ask">
+    <input type="text" value="I'm thinking of buying a lot at 1420 Oak Ridge Rd. I have kids and no car. What should I know?">
+    <button>Ask</button>
+  </div>
+  <div class="eg">Try: <span>"What's changing on my block?"</span><span>"Who fixes the flooding on Elm St?"</span><span>"Is a clinic coming to Eastside?"</span></div>
+
+  <hr>
+
+  <p class="lede">Short version: the lot is in a <b>planned growth area</b>. A <b>bus route extension is funded for 2027</b>, but <b>a rezoning hearing on Jan 14</b> could allow light industry next door. Healthcare is the biggest gap, and <b>a county program and one nonprofit</b> are already working on it. <span class="src">[6 sources]</span></p>
+
+  <hr>
+
+  <h2>The city's timeline for this area <span class="via">research · crawl</span></h2>
+  <p class="why">From council minutes, planning commission agendas and the capital budget</p>
+  <div class="tl">
+    <div class="ev"><div class="when">Mar 2025 · Decided</div><p>Council adopted the Eastside Growth Plan, which sets this area for mixed residential use. <span class="src">[minutes, p.4]</span></p></div>
+    <div class="ev"><div class="when">Sep 2025 · Funded</div><p>$4.2M budgeted to extend Route 14 to Oak Ridge Rd with 15-min service. <span class="src">[capital budget]</span></p></div>
+    <div class="ev now"><div class="when">Jan 14 · Upcoming hearing</div><p>Rezoning request: parcel 0.3 mi east, from residential to light-industrial. Public comment is open. <span class="src">[planning agenda]</span></p></div>
+    <div class="ev next"><div class="when">2027 · Planned</div><p>Route 14 extension opens (if the project stays on schedule). <span class="src">[transit plan]</span></p></div>
+  </div>
+
+  <hr>
+
+  <h2>Gaps, and who is filling them <span class="via">list · entity</span></h2>
+  <p class="why">For a family without a car. Each gap is matched to the government office or local organization working on it.</p>
+
+  <div class="gap">
+    <div class="g">🏥 No urgent care within 5 miles</div>
+    <div class="flow">
+      <div class="l">City / county</div><div><span class="ok">In progress:</span> County Health is siting a community clinic on the Eastside; a location study is due in Q2. <span class="src">[county board]</span></div>
+      <div class="l">Local orgs</div><div>Eastside Mobile Health Van, which visits Oak Ridge Community Center on Thursdays. <span class="src">[org site]</span></div>
+      <div class="l">You can</div><div>Answer the county's clinic-location survey (closes Feb 1).</div>
+    </div>
+  </div>
+
+  <div class="gap">
+    <div class="g">🚌 No car-free way to reach a grocery store today</div>
+    <div class="flow">
+      <div class="l">City / county</div><div><span class="ok">Funded:</span> Route 14 extension (2027). <span class="no">Nothing before then.</span></div>
+      <div class="l">Local orgs</div><div>Neighbors Ride (free volunteer rides for errands) · Food bank delivery for families. <span class="src">[org sites]</span></div>
+      <div class="l">You can</div><div>Ask the Transit Board to add interim on-demand service. Its next meeting is Jan 22.</div>
+    </div>
+  </div>
+
+  <div class="gap">
+    <div class="g">💧 Lot is not yet on city sewer</div>
+    <div class="flow">
+      <div class="l">City / county</div><div><span class="no">Not planned:</span> no sewer extension in the 5-year capital plan. Septic permit required. <span class="src">[utilities dept]</span></div>
+      <div class="l">Who to call</div><div>County Environmental Health, Septic Permits: (555) 010-3300</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="voice">
+    <h2>Your voice on this area</h2>
+    <p class="why">The people and meetings that decide what happens here</p>
+    <ul>
+      <li>Council member: <b>District 4, J. Rivera</b> · <a href="#">contact</a></li>
+      <li>Jan 14, Planning Commission: rezoning hearing (comment by email or in person)</li>
+      <li>Jan 22, Transit Board: public comment period</li>
+      <li>Oak Ridge Neighborhood Association, which meets the 2nd Tuesday at the library</li>
+    </ul>
+    <div class="btns"><span>✉️ Draft my public comment</span><span>📅 Add hearings to my calendar</span></div>
+  </div>
+
+  <div class="watch">👁 <b>Watch this area:</b> we'll re-check agendas, budgets and notices weekly and show only what changed. <span class="via">monitor</span></div>
+
+  <p class="note">Mockup v2 with placeholder data · Claude + Tavily (search · extract · map/crawl · research)</p>
+</div>
+</body>
+</html>
