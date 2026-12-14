@@ -1,7 +1,7 @@
 """Thin, cached wrappers around tavily-python, plus the list / monitor skill patterns.
 
 `tavily-list` and `tavily-monitor` are workflows, not endpoints; here they are small
-functions built on search + extract (see IDEA.md section 6).
+functions built on search + extract.
 """
 from __future__ import annotations
 

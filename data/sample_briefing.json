@@ -1,5 +1,5 @@
 {
-  "_note": "SAMPLE DATA for frontend design only. Shape follows IDEA.md section 8 'Briefing' plus proposed geo/places fields. Facts and URLs come from Tavily feasibility tests on 2026-12-12 but are not fully verified; anything marked TBD is a placeholder. The backend will replace this with live output.",
+  "_note": "SAMPLE DATA for frontend design only. Shape follows the Briefing model in homebase/models/briefing.py. Facts and URLs come from Tavily feasibility tests on 2026-12-12 but are not fully verified; anything marked TBD is a placeholder. The backend will replace this with live output.",
 
   "query": {
     "question": "I'm thinking of renting near 680 Lee St SW in West End. I have kids and no car. What should I know?",
